@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>RrProEQ-Windows</AssemblyName>
+    <RootNamespace>RrProEQ.Windows</RootNamespace>
+    <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
+    <Version>1.3.1</Version>
+    <Company>Rr Pro EQ Studio</Company>
+    <Product>Rr Pro EQ for Windows</Product>
+    <Description>31-Band ISO Parametric EQ, Studio Dynamics Compressor, Transpose &amp; 360° 3D Audio</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\qris_payment.png" />
+    <Resource Include="Assets\app_icon.ico" />
+  </ItemGroup>
+
+</Project>

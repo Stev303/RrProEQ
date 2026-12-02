@@ -1,0 +1,56 @@
+name: Build & Publish Rr Pro EQ Windows (.exe)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Self-Contained Single-File Windows EXE
+        run: |
+          dotnet publish windows/RrProEQ.Windows.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o publish-win
+
+      - name: Prepare Release EXE File
+        run: Copy-Item publish-win/RrProEQ-Windows.exe RrProEQ-Windows.exe
+
+      - name: Upload Rr Pro EQ Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rr-Pro-EQ-Windows-EXE
+          path: RrProEQ-Windows.exe
+
+      - name: Attach Windows EXE to Public GitHub Release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.0
+          name: Rr Pro EQ v1.3.0 (Android & Windows Release)
+          files: |
+            RrProEQ-Windows.exe
+            windows/Installer/Install-RrProEQ.bat
+            windows/Installer/Install-RrProEQ.ps1
+          prerelease: false
+          make_latest: true

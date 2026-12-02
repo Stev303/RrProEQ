@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rr Pro EQ — Download APK Resmi | 31-Band Studio EQ &amp; 360° 3D Audio</title>
+  <meta name="description" content="Download gratis APK Rr Pro EQ untuk Android. 31-Band ISO Parametric &amp; Graphic EQ, Studio Compressor, Master Knobs, dan Auto 360° 3D Audio Rotation." />
+  <meta name="theme-color" content="#101215" />
+  <style>
+    :root {
+      --bg-chassis: #101215;
+      --bg-panel: #181b20;
+      --bg-card: #20242b;
+      --border: #2d333d;
+      --cyan: #00d2ff;
+      --cyan-dark: #0095b6;
+      --amber: #ff8c24;
+      --emerald: #2ee59d;
+      --purple: #a855f7;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-chassis);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(16, 18, 21, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(0, 210, 255, 0.12), transparent 42%),
+        radial-gradient(circle at 80% 25%, rgba(168, 85, 247, 0.12), transparent 45%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 18px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      font-weight: 900;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-sub);
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--cyan), #00a8e8);
+      color: #0b0d10;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 14px 26px;
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(0, 210, 255, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(0, 210, 255, 0.4);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+    }
+
+    .release-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .release-meta span strong {
+      color: var(--text-sub);
+    }
+
+    /* Interactive Studio Rack Mockup */
+    .rack-preview {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .rack-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .rack-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dsp-chip {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(46, 229, 157, 0.16);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .rack-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0c0e11;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .rack-tab {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .rack-tab.active-cyan {
+      background: rgba(0, 210, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    .rack-tab.active-amber {
+      background: rgba(255, 140, 36, 0.2);
+      color: var(--amber);
+    }
+
+    .rack-tab.active-purple {
+      background: rgba(168, 85, 247, 0.22);
+      color: var(--purple);
+    }
+
+    .rack-screen {
+      background: #0c0e11;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 215px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .knob-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mini-knob {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .mini-knob-label {
+      font-size: 0.65rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .mini-knob-val {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 38px;
+    }
+
+    .section-header h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .section-header p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .step-num {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      border-radius: 8px;
+      background: rgba(0, 210, 255, 0.16);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .step-card h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+
+    /* Privacy Box */
+    .privacy-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    .privacy-box h3 {
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .privacy-box ul {
+      margin: 12px 0 12px 20px;
+    }
+
+    .privacy-box li {
+      margin-bottom: 6px;
+    }
+
+    footer {
+      padding: 32px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="108" height="108" rx="24" fill="#181B20" stroke="#2D333D" stroke-width="4"/>
+          <path d="M22 62 C32 62 34 36 44 36 C54 36 56 70 66 70 C74 70 78 44 86 44" stroke="#00D2FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="44" cy="36" r="5.5" fill="#00D2FF"/>
+          <circle cx="66" cy="70" r="5.5" fill="#FF8C24"/>
+        </svg>
+        <span>Rr Pro EQ</span>
+        <span class="brand-badge" id="nav-version">v1.2.0</span>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#fitur">Fitur Utama</a>
+        <a href="#cara-install">Cara Install</a>
+        <a href="#privacy">Privacy Policy</a>
+        <a href="https://wa.me/6285113151791?text=Halo%20Admin%20Rr%20Pro%20EQ%2C%20saya%20ingin%20bertanya%20tentang%20aplikasi%20Rr%20Pro%20EQ." target="_blank" rel="noopener">Hubungi Kami</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="pill-dot"></span>
+            <span>Android 9.0+ &amp; Windows 10/11 (64-Bit) • System-Wide DSP</span>
+          </div>
+          <h1>
+            Studio-Grade <span class="gradient-text">31-Band Pro EQ</span> &amp; 360° 3D Audio (Android &amp; Windows)
+          </h1>
+          <p class="hero-desc">
+            Tingkatkan kualitas audio Spotify, YouTube, game, dan pemutar musik lokal dengan presisi ala <strong>PreSonus Studio One Pro EQ</strong>, Dynamics Compressor, dan mesin rotasi ruang 360° real-time.
+          </p>
+
+          <div class="cta-group">
+            <a id="download-btn" class="btn-primary" href="https://github.com/Stev303/RrProEQ/releases/latest/download/Rr-Pro-EQ.apk">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download Android (.apk)</span>
+            </a>
+            <a id="download-win-btn" class="btn-secondary" style="border-color: var(--cyan); color: var(--cyan); font-weight: 700;" href="https://github.com/Stev303/RrProEQ/releases/latest/download/RrProEQ-Windows.exe">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              <span>Download Windows (.exe)</span>
+            </a>
+          </div>
+
+          <div class="release-meta">
+            <span>Versi: <strong id="meta-version">v1.2.0</strong></span>
+            <span>Android: <strong id="meta-size">~12 MB (.apk)</strong></span>
+            <span>Windows 10/11: <strong>64-Bit Standalone (.exe)</strong></span>
+            <span>Diperbarui: <strong id="meta-date">Terbaru</strong></span>
+          </div>
+        </div>
+
+        <!-- Interactive Preview Card -->
+        <div class="rack-preview">
+          <div class="rack-topbar">
+            <div class="rack-title">
+              <span>Rr Pro EQ</span>
+              <span class="dsp-chip">31-BAND + 360°</span>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-sub);">Preview Antarmuka</span>
+          </div>
+
+          <div class="rack-tabs">
+            <div class="rack-tab active-cyan" id="tab-0" onclick="switchTab(0)">PRO EQ</div>
+            <div class="rack-tab" id="tab-1" onclick="switchTab(1)">COMP &amp; KNOBS</div>
+            <div class="rack-tab" id="tab-2" onclick="switchTab(2)">360° AUDIO</div>
+          </div>
+
+          <div class="rack-screen" id="screen-0">
+            <svg viewBox="0 0 360 110" width="100%" height="110">
+              <line x1="0" y1="55" x2="360" y2="55" stroke="#2d333d" stroke-width="1"/>
+              <path d="M0,72 Q45,30 90,48 T180,62 T270,34 T360,26" fill="none" stroke="#00D2FF" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="48" cy="44" r="5" fill="#00D2FF"/>
+              <circle cx="180" cy="62" r="5" fill="#00D2FF"/>
+              <circle cx="285" cy="31" r="6" fill="#FF8C24"/>
+            </svg>
+            <div class="knob-row">
+              <div class="mini-knob">
+                <div class="mini-knob-label">BAND 24 FREQ</div>
+                <div class="mini-knob-val">4.0 kHz</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">GAIN</div>
+                <div class="mini-knob-val" style="color: var(--emerald);">+3.5 dB</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">Q-FACTOR</div>
+                <div class="mini-knob-val" style="color: var(--amber);">1.41 Q</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rack-screen" id="screen-1" style="display:none;">
+            <div style="font-size: 0.78rem; color: var(--amber); font-weight: 800;">STUDIO DYNAMICS &amp; MASTER STAGE</div>
+            <div class="knob-row">
+              <div class="mini-knob">
+                <div class="mini-knob-label">THRESHOLD</div>
+                <div class="mini-knob-val" style="color: var(--amber);">-18.0 dB</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">RATIO</div>
+                <div class="mini-knob-val" style="color: var(--amber);">3.2 : 1</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">CLARITY</div>
+                <div class="mini-knob-val" style="color: var(--emerald);">48%</div>
+              </div>
+            </div>
+            <div class="knob-row">
+              <div class="mini-knob">
+                <div class="mini-knob-label">VIRTUALIZER</div>
+                <div class="mini-knob-val">65%</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">LIMITER</div>
+                <div class="mini-knob-val" style="color: #ff4757;">-0.3 dB</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">SURROUND</div>
+                <div class="mini-knob-val" style="color: var(--purple);">55%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rack-screen" id="screen-2" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size: 0.78rem; color: var(--purple); font-weight: 800;">AUTO 360° 3D AUDIO ROTATION</span>
+              <span style="font-size: 0.72rem; color: var(--emerald); font-weight: 800;">ACTIVE</span>
+            </div>
+            <div class="knob-row">
+              <div class="mini-knob">
+                <div class="mini-knob-label">SPEED</div>
+                <div class="mini-knob-val" style="color: var(--purple);">0.25 Hz</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">DIRECTION</div>
+                <div class="mini-knob-val" style="color: var(--cyan);">CLOCKWISE</div>
+              </div>
+              <div class="mini-knob">
+                <div class="mini-knob-label">360° WIDTH</div>
+                <div class="mini-knob-val" style="color: var(--emerald);">85%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur">
+      <div class="container">
+        <div class="section-header">
+          <h2>Fitur Unggulan Rr Pro EQ</h2>
+          <p>Dirancang khusus untuk kebutuhan audio engineering mobile dengan kontrol presisi tinggi.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon" style="background: rgba(0, 210, 255, 0.16); color: var(--cyan);">31</div>
+            <h3>31-Band ISO Parametric &amp; Graphic EQ</h3>
+            <p>Rentang penuh 20 Hz – 20 kHz (-24 dB s/d +24 dB) dengan kurva interaktif 60fps, FFT Spectrum Analyzer real-time, Q-Factor 0.1–10.0, dan 5 tipe filter (Bell, Low/High Shelf, Low/High Cut).</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background: rgba(255, 140, 36, 0.16); color: var(--amber);">dB</div>
+            <h3>Studio Dynamics &amp; Input Angka Presisi</h3>
+            <p>Kompresor lengkap (Threshold, Ratio, Attack, Release, Knee, Auto-Makeup, GR Meter) plus Clarity, Virtualizer, Limiter &amp; Surround. Ketuk angka mana pun untuk mengetik nilai presisi.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background: rgba(168, 85, 247, 0.16); color: var(--purple);">360°</div>
+            <h3>Auto 360° 3D Audio Rotation</h3>
+            <p>Memutar panggung suara mengelilingi kepala secara real-time lengkap dengan radar visual, pilihan arah (Clockwise, Counter-Clockwise, Ping-Pong), Speed, Depth, dan 360° Surround Width.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon" style="background: rgba(46, 229, 157, 0.16); color: var(--emerald);">AI</div>
+            <h3>Gemini AI Preset Bridge &amp; SQLite</h3>
+            <p>Buat preset otomatis menggunakan Gemini AI lewat format JSON, serta simpan, timpa, gandakan, ubah nama, dan kelola seluruh preset Anda di database lokal perangkat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-install">
+      <div class="container">
+        <div class="section-header">
+          <h2>Cara Install APK di Android</h2>
+          <p>Ikuti 3 langkah singkat berikut untuk memasang Rr Pro EQ di perangkat Android Anda.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h4>Unduh File Rr-Pro-EQ.apk</h4>
+            <p>Klik tombol <strong>Download APK Gratis</strong> di bagian atas halaman ini hingga file selesai terunduh ke folder Downloads HP Anda.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h4>Izinkan Sumber Tidak Dikenal</h4>
+            <p>Buka file APK dari notifikasi browser atau File Manager. Jika diminta, aktifkan opsi <em>Izinkan dari sumber ini (Allow from this source)</em>.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h4>Buka &amp; Berikan Izin Audio</h4>
+            <p>Jalankan <strong>Rr Pro EQ</strong> dan izinkan akses audio agar grafik spektrum frekuensi real-time dan pemrosesan DSP langsung aktif.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">W</div>
+            <h4>Cara Jalankan di Windows 10/11</h4>
+            <p>Unduh <strong>RrProEQ-Windows.exe</strong>, jalankan file (jika muncul Windows SmartScreen klik <em>More info → Run anyway</em>), lalu pilih lagu atau aktifkan routing audio PC + Transpose.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <div class="section-header">
+          <h2>Kebijakan Privasi (Privacy Policy)</h2>
+          <p>Transparansi penggunaan izin perangkat pada aplikasi Rr Pro EQ.</p>
+        </div>
+
+        <div class="privacy-box">
+          <h3>Komitmen Privasi Pengguna — Rr Pro EQ</h3>
+          <p>Aplikasi <strong>Rr Pro EQ</strong> (<code>com.rr.proeq</code>) dikembangkan untuk pemrosesan audio lokal secara real-time di perangkat Android pengguna.</p>
+          <ul>
+            <li><strong>Tidak Mengumpulkan Data Pribadi:</strong> Aplikasi tidak mengumpulkan, menyimpan, atau mengirimkan data pribadi, rekaman suara, maupun riwayat pemutaran musik ke server eksternal mana pun.</li>
+            <li><strong>Penggunaan Izin <code>RECORD_AUDIO</code> &amp; <code>MODIFY_AUDIO_SETTINGS</code>:</strong> Izin ini hanya digunakan secara lokal oleh API sistem Android (<code>DynamicsProcessing</code> dan <code>Visualizer</code>) untuk memproses equalizer dan menampilkan grafik spektrum frekuensi secara langsung.</li>
+            <li><strong>Penyimpanan Lokal (SQLite):</strong> Seluruh preset EQ dan pengaturan pengguna disimpan sepenuhnya di penyimpanan lokal perangkat Anda.</li>
+          </ul>
+          <p>Kontak Pengembang (WhatsApp): <a href="https://wa.me/6285113151791?text=Halo%20Admin%20Rr%20Pro%20EQ%2C%20saya%20ingin%20bertanya%20tentang%20aplikasi%20Rr%20Pro%20EQ." target="_blank" rel="noopener" style="color: var(--emerald); font-weight: 700;">+62 851-1315-1791</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Rr Pro EQ • Butuh bantuan? <a href="https://wa.me/6285113151791?text=Halo%20Admin%20Rr%20Pro%20EQ%2C%20saya%20ingin%20bertanya%20tentang%20aplikasi%20Rr%20Pro%20EQ." target="_blank" rel="noopener" style="color: var(--cyan);">Hubungi WhatsApp +62 851-1315-1791</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function switchTab(index) {
+      for (let i = 0; i < 3; i++) {
+        const screen = document.getElementById('screen-' + i);
+        const tab = document.getElementById('tab-' + i);
+        if (screen) screen.style.display = (i === index) ? 'flex' : 'none';
+        if (tab) {
+          tab.className = 'rack-tab';
+          if (i === index) {
+            tab.classList.add(i === 0 ? 'active-cyan' : i === 1 ? 'active-amber' : 'active-purple');
+          }
+        }
+      }
+    }
+
+    // Auto-fetch latest release metadata & direct APK asset URL from GitHub API
+    (async function loadLatestRelease() {
+      try {
+        const res = await fetch('https://api.github.com/repos/Stev303/RrProEQ/releases/latest');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.tag_name) {
+          document.getElementById('nav-version').textContent = data.tag_name;
+          document.getElementById('meta-version').textContent = data.tag_name;
+        }
+        if (data.published_at) {
+          const d = new Date(data.published_at);
+          document.getElementById('meta-date').textContent = d.toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'short', year: 'numeric'
+          });
+        }
+        if (Array.isArray(data.assets)) {
+          const apkAsset = data.assets.find(a => a.name && a.name.endsWith('.apk'));
+          if (apkAsset) {
+            document.getElementById('download-btn').href = apkAsset.browser_download_url;
+            const mb = (apkAsset.size / (1024 * 1024)).toFixed(1);
+            document.getElementById('meta-size').textContent = mb + ' MB (APK)';
+          }
+        }
+      } catch (e) {
+        // Keep default fallback link
+      }
+    })();
+  </script>
+</body>
+</html>
