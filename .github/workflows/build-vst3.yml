@@ -1,0 +1,57 @@
+name: Build Rr Pro EQ VST3 (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-vst3:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Windows x64)
+        run: cmake -S vst3 -B build-vst3 -A x64
+
+      - name: Build VST3 & Standalone (Release)
+        run: cmake --build build-vst3 --config Release --parallel
+
+      - name: Package VST3 Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist-vst3 -Force | Out-Null
+          $vst3Path = "build-vst3/RrProEQ_artefacts/Release/VST3/Rr Pro EQ.vst3"
+          if (-not (Test-Path $vst3Path)) {
+            $vst3Path = Get-ChildItem -Path build-vst3 -Recurse -Filter "Rr Pro EQ.vst3" | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $vst3Path -or -not (Test-Path $vst3Path)) {
+            Write-Error "Rr Pro EQ.vst3 tidak ditemukan setelah build!"
+            exit 1
+          }
+          Copy-Item -Path $vst3Path -Destination "dist-vst3/Rr Pro EQ.vst3" -Recurse -Force
+          Compress-Archive -Path "dist-vst3/Rr Pro EQ.vst3" -DestinationPath "Rr-Pro-EQ-VST3-Windows-x64.zip" -Force
+
+      - name: Upload Rr Pro EQ VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rr-Pro-EQ-VST3-Windows-x64
+          path: Rr-Pro-EQ-VST3-Windows-x64.zip
+
+      - name: Publish VST3 Release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vst3-v2.4.0
+          name: Rr Pro EQ VST3 v2.4.0 (Studio One / Fender Studio Pro)
+          body: |
+            Rilis resmi **Rr Pro EQ VST3 v2.4.0** untuk **PreSonus Studio One** & **Fender Studio Pro** (Windows 64-bit).
+            - Ekstrak `Rr-Pro-EQ-VST3-Windows-x64.zip` dan salin folder `Rr Pro EQ.vst3` ke `C:\Program Files\Common Files\VST3\`.
+          files: Rr-Pro-EQ-VST3-Windows-x64.zip
+          prerelease: false
+          make_latest: false
