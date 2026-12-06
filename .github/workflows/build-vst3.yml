@@ -1,0 +1,57 @@
+name: Build Rr Pro EQ VST3 (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-vst3:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Visual Studio 2022 x64)
+        run: cmake -S vst3 -B build-vst3 -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 & Standalone (Release)
+        run: cmake --build build-vst3 --config Release --parallel
+
+      - name: Package VST3 & Standalone Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $vst3Path = Get-ChildItem -Path build-vst3 -Recurse -Filter "Rr Pro EQ.vst3" | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $vst3Path) { throw "Rr Pro EQ.vst3 tidak ditemukan setelah build!" }
+          Copy-Item -Path $vst3Path -Destination "dist/Rr Pro EQ.vst3" -Recurse -Force
+
+          $exePath = Get-ChildItem -Path build-vst3 -Recurse -Filter "Rr Pro EQ.exe" | Select-Object -First 1 -ExpandProperty FullName
+          if ($exePath) {
+            Copy-Item -Path $exePath -Destination "dist/Rr Pro EQ Standalone.exe" -Force
+          }
+
+          Copy-Item -Path "vst3/install_vst3_windows.bat" -Destination "dist/install_vst3_windows.bat" -Force
+          Compress-Archive -Path "dist/*" -DestinationPath "Rr-Pro-EQ-VST3-Windows-x64.zip" -Force
+
+      - name: Upload Rr Pro EQ VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rr-Pro-EQ-VST3-Windows-x64
+          path: Rr-Pro-EQ-VST3-Windows-x64.zip
+
+      - name: Publish VST3 Release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vst3-v2.4.0
+          name: Rr Pro EQ VST3 v2.4.0 (Studio One / Fender Studio Pro)
+          body: |
+            Rilis resmi **Rr Pro EQ VST3 v2.4.0** untuk **PreSonus Studio One** & **Fender Studio Pro** (Windows 64-bit).
+            - Ekstrak `Rr-Pro-EQ-VST3-Windows-x64.zip` dan salin folder `Rr Pro EQ.vst3` ke `C:\Program Files\Common Files\VST3\` (atau klik kanan `install_vst3_windows.bat` -> Run as administrator).
+          files: Rr-Pro-EQ-VST3-Windows-x64.zip
+          prerelease: false

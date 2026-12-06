@@ -1,0 +1,16 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/build/
+RrProEQ-Admin-Keygen.html
+
+build-vst3/
+vst3/build/
+dist/
