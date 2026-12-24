@@ -1,0 +1,2 @@
+-keep class com.rr.proeq.model.** { *; }
+-keep class com.rr.proeq.preset.** { *; }

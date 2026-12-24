@@ -1,0 +1,7 @@
+{
+  "versionCode": 18,
+  "versionName": "2.5.0",
+  "downloadUrl": "https://github.com/Stev303/RrProEQ/releases/latest/download/Rr-Pro-EQ.apk",
+  "changelog": "Perombakan besar UX/UI v2.5.0: navigasi bottom thumb-zone, 4 skin sinkron penuh (termasuk Light mode & system bars), grafik compressor soft-knee, angka tabular, fader 31-band 48dp responsif, quick genre & preview AI Bridge, menu aksi preset lebih rapi, dan widget studio baru.",
+  "mandatory": false
+}
