@@ -1,0 +1,22 @@
+Tambahan panduan JSON untuk Gemini AI Preset Bridge (khusus RrProEQ Android):
+
+Sertakan blok "pro_modules" berikut pada JSON preset yang dihasilkan:
+{
+  "pro_modules": {
+    "bass_enhancement": { "enabled": true, "amount": 25, "focus_hz": 63, "tight_sub_guard": true },
+    "analog_warmth": { "enabled": true, "amount": 22, "character": "tape" },
+    "harmonic_generator": { "enabled": true, "amount": 18, "focus_hz": 3200, "odd_even_mix": 35 },
+    "punch_control": { "enabled": true, "amount": 28, "attack_ms": 18, "release_ms": 110, "mode": "tight" },
+    "de_esser": { "enabled": true, "amount": 30, "frequency_hz": 6300, "width": "narrow" },
+    "frequency_masking_assistant": { "enabled": true, "sensitivity": 55, "max_cut_db": 4.5, "protect_vocals": true }
+  }
+}
+
+Aturan nilai:
+- amount / sensitivity / odd_even_mix: 0..100
+- bass_enhancement.focus_hz: 35..120
+- analog_warmth.character: "tape" | "tube" | "transformer"
+- harmonic_generator.focus_hz: 1200..10000
+- punch_control.mode: "tight" | "snap" | "glue" (attack_ms 2..60, release_ms 35..400)
+- de_esser.frequency_hz: 4000..9000, width: "narrow" | "wide"
+- frequency_masking_assistant.max_cut_db: 1.0..7.5

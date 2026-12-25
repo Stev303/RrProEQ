@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_bg_studio"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:id="@+id/widget_title_area"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/widget_status_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DSP AKTIF"
+            android:textColor="#FF00D2FF"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_preset_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Flat Studio (Reference)"
+            android:textColor="#FFF3F6FA"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/widget_btn_next_preset"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/widget_btn_outline"
+        android:minWidth="64dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="Preset"
+        android:textAllCaps="false"
+        android:textColor="#FFF3F6FA"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/widget_btn_power"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:background="@drawable/widget_btn_accent"
+        android:minWidth="64dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="Power"
+        android:textAllCaps="false"
+        android:textColor="#FF071018"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
+</LinearLayout>

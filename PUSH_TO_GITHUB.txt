@@ -1,0 +1,16 @@
+RrProEQ Android-only repository package
+
+1. Extract this ZIP.
+2. Open a terminal in the extracted RrProEQ folder (the folder containing settings.gradle.kts).
+3. If you already have a local clone of Stev303/RrProEQ, back it up first. Replace the project contents with this Android-only package.
+4. Run `powershell -ExecutionPolicy Bypass -File .\PREPARE_ANDROID_ONLY.ps1` from the extracted project folder. It removes the old VST3 workflow/source, old keystore, and legacy ProModulesTabHost that conflicts with the integrated rack.
+5. Review `git status`, then commit and push to the intended branch:
+   git add -A
+   git commit -m "Integrate RrProEQ Android Pro DSP modules"
+   git push
+
+Do not use `git push --force` to overwrite remote history. If your local branch is behind, fetch and reconcile first.
+
+After push, open GitHub > Actions and verify both `testDebugUnitTest` and `assembleDebug`. Install the resulting APK on the target Android phone and complete the checklist in `INTEGRATION_CHECKLIST_PRO_MODULES.md`.
+
+Important: this ZIP removes VST3 sources/workflow. The system-output audio effects remain OEM-dependent; see `QA_AUDIT.md`. The current HMAC license secret is embedded in the app source; do not treat the offline license system as secure for public commercial distribution until it is migrated.

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RrProEQ Android — 6 Modul DSP Lanjutan</title>
+  <style>
+    body { margin: 0; background: #0a0d11; color: #ebf2f7; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    header { max-width: 1080px; margin: 0 auto; padding: 36px 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.8px; color: #00e5ff; }
+    .brand span { color: #ebf2f7; }
+    .cta { display: inline-block; padding: 10px 18px; border-radius: 8px; background: #ffb300; color: #0d1014; font-weight: 800; font-size: 13px; text-decoration: none; }
+    footer { max-width: 1080px; margin: 0 auto; padding: 28px 20px 44px; color: #7e90a1; font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">RrProEQ <span>Android</span></div>
+    <a class="cta" href="https://github.com/Stev303/RrProEQ/releases" target="_blank" rel="noopener">Unduh APK Android</a>
+  </header>
+<!-- PRO_MODULES_SECTION_START -->
+<style>
+  #pro-dsp-modules {
+    --rr-chassis: #0d1014;
+    --rr-panel: #151b22;
+    --rr-bevel: #2b3440;
+    --rr-cyan: #00e5ff;
+    --rr-amber: #ffb300;
+    --rr-green: #2ee6a6;
+    --rr-coral: #ff6161;
+    --rr-text: #ebf2f7;
+    --rr-muted: #93a4b5;
+    background: radial-gradient(circle at top left, rgba(255, 179, 0, 0.06), transparent 45%), var(--rr-chassis);
+    color: var(--rr-text);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 56px 20px;
+    border-top: 1px solid var(--rr-bevel);
+    border-bottom: 1px solid var(--rr-bevel);
+  }
+  #pro-dsp-modules * { box-sizing: border-box; }
+  .rr-pm-wrap { max-width: 1080px; margin: 0 auto; }
+  .rr-pm-rack {
+    background: linear-gradient(180deg, #191f26 0%, #12171d 100%);
+    border: 1px solid var(--rr-bevel);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  }
+  .rr-pm-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .rr-pm-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rr-pm-led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--rr-cyan); box-shadow: 0 0 10px var(--rr-cyan); display: inline-block;
+  }
+  .rr-pm-chip {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px;
+    border: 1px solid rgba(0, 229, 255, 0.45); color: var(--rr-cyan); background: rgba(0, 229, 255, 0.08);
+  }
+  .rr-pm-chip.amber {
+    border-color: rgba(255, 179, 0, 0.5); color: var(--rr-amber); background: rgba(255, 179, 0, 0.08);
+  }
+  .rr-pm-title { font-size: clamp(24px, 3vw, 32px); margin: 0 0 10px; font-weight: 800; }
+  .rr-pm-lead { color: var(--rr-muted); font-size: 15px; line-height: 1.65; margin: 0 0 24px; max-width: 780px; }
+  .rr-pm-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .rr-pm-card {
+    background: #10151b; border: 1px solid var(--rr-bevel); border-radius: 12px; padding: 18px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .rr-pm-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rr-pm-card h3 { margin: 0; font-size: 14px; letter-spacing: 0.4px; }
+  .rr-pm-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.5px; }
+  .rr-pm-tag.amber { color: var(--rr-amber); background: rgba(255,179,0,0.12); border: 1px solid rgba(255,179,0,0.4); }
+  .rr-pm-tag.cyan { color: var(--rr-cyan); background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.4); }
+  .rr-pm-tag.coral { color: var(--rr-coral); background: rgba(255,97,97,0.12); border: 1px solid rgba(255,97,97,0.4); }
+  .rr-pm-tag.green { color: var(--rr-green); background: rgba(46,230,166,0.12); border: 1px solid rgba(46,230,166,0.4); }
+  .rr-pm-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--rr-muted); }
+  .rr-pm-meta { font-size: 11px; color: #7e90a1; border-top: 1px solid #202833; padding-top: 8px; margin-top: auto; }
+</style>
+
+<section id="pro-dsp-modules" aria-label="6 Modul DSP Lanjutan RrProEQ Android">
+  <div class="rr-pm-wrap">
+    <div class="rr-pm-rack">
+      <div class="rr-pm-head">
+        <div class="rr-pm-badges">
+          <span class="rr-pm-led" aria-hidden="true"></span>
+          <span class="rr-pm-chip">6 Modul DSP Baru · Khusus Android</span>
+          <span class="rr-pm-chip amber">Tanpa Izin Tambahan</span>
+        </div>
+        <span class="rr-pm-chip">Android 7 &amp; 8 s/d Android 15+</span>
+      </div>
+
+      <h2 class="rr-pm-title">Rack Pemrosesan Audio Lanjutan RrProEQ</h2>
+      <p class="rr-pm-lead">
+        Enam modul pemoles karakter suara bergaya <em>analog studio rack</em> yang terintegrasi langsung dengan
+        <strong>31-Band Pro EQ</strong>, <strong>DynamicsProcessing</strong>, dan preset JSON <strong>Gemini AI Preset Bridge</strong> di Android.
+      </p>
+
+      <div class="rr-pm-grid">
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-amber);">Bass Enhancement</h3>
+            <span class="rr-pm-tag amber">35–120 Hz</span>
+          </div>
+          <p>Menambah tenaga dan kedalaman nada rendah dengan fokus frekuensi fleksibel serta fitur <em>Tight Sub Guard</em> untuk mencegah suara sub bergetar berlebihan.</p>
+          <div class="rr-pm-meta">Kontrol: Amount · Focus Hz · Tight Sub Guard</div>
+        </div>
+
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-amber);">Analog Warmth</h3>
+            <span class="rr-pm-tag amber">TAPE · TUBE · IRON</span>
+          </div>
+          <p>Memberi kehangatan harmonis dan penghalusan treble tajam layaknya karakter perangkat studio analog klasik.</p>
+          <div class="rr-pm-meta">Kontrol: Character · Saturation Amount</div>
+        </div>
+
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-cyan);">Harmonic Generator</h3>
+            <span class="rr-pm-tag cyan">1.2–10 kHz</span>
+          </div>
+          <p>Menghidupkan detail instrumen dan kejernihan vokal lewat pengaturan keseimbangan harmonik <em>Even</em> (hangat) dan <em>Odd</em> (tegas).</p>
+          <div class="rr-pm-meta">Kontrol: Drive · Focus Hz · Even/Odd Mix</div>
+        </div>
+
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-cyan);">Punch Control</h3>
+            <span class="rr-pm-tag cyan">TIGHT · SNAP · GLUE</span>
+          </div>
+          <p>Membentuk hentakan transient drum dan dinamika musik agar terdengar lebih padat, responsif, dan bertenaga tanpa memotong energi utama.</p>
+          <div class="rr-pm-meta">Kontrol: Mode · Punch · Attack &amp; Release (ms)</div>
+        </div>
+
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-coral);">De-Esser</h3>
+            <span class="rr-pm-tag coral">4–9 kHz</span>
+          </div>
+          <p>Meredam desis tajam huruf “S” atau cymbal kasar secara terfokus dengan pilihan bandwidth <em>Narrow</em>/<em>Wide</em> serta indikator pengurangan (dB GR).</p>
+          <div class="rr-pm-meta">Kontrol: Reduction · Frequency Hz · Width</div>
+        </div>
+
+        <div class="rr-pm-card">
+          <div class="rr-pm-card-top">
+            <h3 style="color: var(--rr-green);">Frequency Masking Assistant</h3>
+            <span class="rr-pm-tag green">CURVE SCAN</span>
+          </div>
+          <p>Memindai tumpang tindih frekuensi dari kurva 31-band dan modul aktif secara lokal—mendeteksi <em>muddy</em>, benturan vokal, hingga sibilance—dengan perbaikan satu ketuk dan tombol <em>Undo</em>.</p>
+          <div class="rr-pm-meta">Kontrol: Sensitivitas · Batas Cut · Lindungi Vokal · Safe Clamp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- PRO_MODULES_SECTION_END -->
+
+  <footer>
+    Pratinjau 6 Modul DSP Lanjutan untuk halaman unduhan Android <strong>RrProEQ</strong> (Stev303/RrProEQ).
+  </footer>
+</body>
+</html>

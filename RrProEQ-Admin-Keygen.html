@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADMIN ONLY — Rr Pro EQ Offline License Key Generator</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #101215;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .card {
+      background: #181b20;
+      border: 1px solid #2d333d;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 71, 87, 0.18);
+      color: #ff4757;
+      border: 1px solid rgba(255, 71, 87, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 6px;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 13px;
+      margin: 0 0 18px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      letter-spacing: 0.6px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0c0e11;
+      border: 1px solid #2d333d;
+      color: #00d2ff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 12px 14px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    button {
+      width: 100%;
+      background: #00d2ff;
+      color: #0b0d10;
+      border: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #38bdf8;
+    }
+    .result-box {
+      margin-top: 18px;
+      background: #0c0e11;
+      border: 1px solid rgba(46, 229, 157, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+    }
+    .key-text {
+      font-size: 17px;
+      font-weight: 900;
+      color: #2ee59d;
+      letter-spacing: 1px;
+      margin: 6px 0 12px;
+      word-break: break-all;
+    }
+    .btn-copy {
+      background: #2ee59d;
+      color: #0b0d10;
+    }
+    .err {
+      color: #ff4757;
+      font-size: 12px;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">RAHASIA ADMIN • JANGAN DIBAGIKAN</div>
+    <h1>Rr Pro EQ — Generator Kode Aktivasi</h1>
+    <p>Masukkan <strong>ID Perangkat</strong> pembeli (<code>RR-XXXX-XXXX-XXXX</code>) untuk membuat kode lisensi PRO permanen khusus HP tersebut.</p>
+
+    <label for="deviceIdInput">ID PERANGKAT PEMBELI</label>
+    <input id="deviceIdInput" type="text" placeholder="RR-XXXX-XXXX-XXXX" />
+
+    <button onclick="generateKey()">GENERATE KODE AKTIVASI PRO</button>
+    <div id="errMsg" class="err"></div>
+
+    <div id="resultBox" class="result-box">
+      <div style="font-size:11px; color:#94a3b8; font-weight:700;">KODE AKTIVASI KHUSUS PERANGKAT INI:</div>
+      <div id="licenseOutput" class="key-text"></div>
+      <button class="btn-copy" onclick="copyLicense()">SALIN PESAN &amp; KODE AKTIVASI</button>
+    </div>
+  </div>
+
+  <script>
+    const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    const MASTER_SECRET = "RR_PRO_EQ_2026_OFFLINE_HMAC_SECRET_KEY_V1#STEV303";
+
+    function normalizeDeviceId(raw) {
+      let cleaned = raw.toUpperCase()
+        .replace(/O/g, "0")
+        .replace(/[IL]/g, "1")
+        .replace(/[^0-9A-Z]/g, "");
+      if (cleaned.startsWith("RR") && cleaned.length >= 14) {
+        cleaned = cleaned.slice(2, 14);
+      } else if (cleaned.length !== 12) {
+        return null;
+      }
+      for (const ch of cleaned) {
+        if (!CROCKFORD.includes(ch)) return null;
+      }
+      return `RR-${cleaned.slice(0,4)}-${cleaned.slice(4,8)}-${cleaned.slice(8,12)}`;
+    }
+
+    async function hmacSha256(secret, message) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(secret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+      return new Uint8Array(sig);
+    }
+
+    function encodeCrockford(bytes, length) {
+      let out = "";
+      for (let i = 0; i < length; i++) {
+        out += CROCKFORD[bytes[i % bytes.length] % 32];
+      }
+      return out;
+    }
+
+    let lastGeneratedReply = "";
+
+    async function generateKey() {
+      const errEl = document.getElementById("errMsg");
+      const resBox = document.getElementById("resultBox");
+      errEl.style.display = "none";
+      resBox.style.display = "none";
+
+      const raw = document.getElementById("deviceIdInput").value;
+      const devId = normalizeDeviceId(raw);
+      if (!devId) {
+        errEl.textContent = "Format ID Perangkat tidak valid! Contoh yang benar: RR-7K9P-2M4W-8X3B";
+        errEl.style.display = "block";
+        return;
+      }
+
+      document.getElementById("deviceIdInput").value = devId;
+      const message = `RRPROEQ-LIFETIME-ACTIVATE-V1|${devId}`;
+      const macBytes = await hmacSha256(MASTER_SECRET, message);
+      const code = encodeCrockford(macBytes, 16);
+      const licenseKey = `PRO-${code.slice(0,4)}-${code.slice(4,8)}-${code.slice(8,12)}-${code.slice(12,16)}`;
+
+      document.getElementById("licenseOutput").textContent = licenseKey;
+      resBox.style.display = "block";
+
+      lastGeneratedReply =
+        `Terima kasih! Pembayaran QRIS Rr Pro EQ PRO telah diterima.\n\n` +
+        `ID Perangkat: ${devId}\n` +
+        `Kode Aktivasi PRO Lifetime:\n${licenseKey}\n\n` +
+        `Silakan tempel kode tersebut di aplikasi Rr Pro EQ untuk membuka akses permanen.`;
+    }
+
+    function copyLicense() {
+      if (!lastGeneratedReply) return;
+      navigator.clipboard.writeText(lastGeneratedReply);
+      alert("Pesan & Kode Aktivasi berhasil disalin! Tinggal tempel di WhatsApp pembeli.");
+    }
+  </script>
+</body>
+</html>
