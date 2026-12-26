@@ -34,7 +34,7 @@ android {
         versionCode = 25
         versionName = "2.5.7"
 
-        buildConfigField("String", "AI_ASSISTANT_API_URL", "\\"${assistantApiUrl.replace("\\", "\\\\").replace("\\\"","\\\\\\\"")}\\"")
+        buildConfigField("String", "AI_ASSISTANT_API_URL", "\\"${assistantApiUrl}\\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
