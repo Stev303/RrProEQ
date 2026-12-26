@@ -424,6 +424,8 @@ fun ProActivationDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(max = 280.dp)
+                            .verticalScroll(rememberScrollState())
                             .background(palette.panel)
                             .border(1.dp, palette.border)
                             .padding(horizontal = 14.dp, vertical = 10.dp),
