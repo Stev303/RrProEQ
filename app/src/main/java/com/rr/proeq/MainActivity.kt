@@ -771,7 +771,8 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             onRenamePreset = { id, newName -> viewModel.renamePreset(id, newName) },
             onDeletePreset = { id -> viewModel.deletePreset(id) },
             onDeleteMultiplePresets = { ids -> viewModel.deleteMultiplePresets(ids) },
-            onExportPresetJson = { preset -> viewModel.exportPresetJsonToClipboard(preset) }
+            onExportPresetJson = { preset -> viewModel.exportPresetJsonToClipboard(preset) },
+            onImportPresetJson = { viewModel.importPresetJsonFromClipboard() }
         )
     }
 
