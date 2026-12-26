@@ -208,6 +208,39 @@ object FactoryPresets {
             knobs = MasterKnobsState(clarity = 75f, virtualizer = 70f, limiterCeilingDb = -0.2f, limiterDriveDb = 3.0f, surround = 45f),
             rotation360 = Rotation360State(enabled = false, speedHz = 0.25f, direction = RotationDirection.CLOCKWISE, depthPercent = 75f, surroundWidthPercent = 75f)
         )
+    ) + karaokePresets()
+
+    private fun karaokePresets(): List<RrProEqPreset> = listOf(
+        karaoke("Dangdut Koplo", mapOf(3 to 2.0f, 4 to 3.0f, 5 to 4.0f, 6 to 2.5f, 12 to -1.5f, 20 to 2.0f, 22 to 3.0f, 25 to 1.5f), -19f, 3.2f),
+        karaoke("Dangdut Original", mapOf(4 to 1.5f, 8 to -1.0f, 17 to 1.5f, 19 to 2.5f, 21 to 2.0f, 25 to 1.0f), -20f, 2.8f),
+        karaoke("Pop Indonesia", mapOf(4 to 1.5f, 11 to -1.0f, 18 to 1.5f, 20 to 2.0f, 23 to 1.5f, 28 to 1.5f), -21f, 2.6f),
+        karaoke("Rock", mapOf(3 to 2.0f, 5 to 2.0f, 12 to -2.0f, 18 to 1.5f, 21 to 2.5f, 24 to 2.0f), -18f, 3.5f),
+        karaoke("Slow Rock", mapOf(3 to 1.5f, 7 to 1.0f, 13 to -1.0f, 18 to 1.0f, 21 to 2.0f, 27 to 1.5f), -21f, 2.8f),
+        karaoke("Reggae", mapOf(3 to 2.0f, 5 to 2.5f, 11 to -1.5f, 18 to 1.0f, 21 to 1.5f, 25 to 1.5f), -19f, 3.0f),
+        karaoke("Campursari", mapOf(4 to 1.5f, 9 to -1.0f, 17 to 1.5f, 20 to 2.0f, 23 to 1.0f, 27 to 1.0f), -21f, 2.7f),
+        karaoke("Akustik", mapOf(4 to 1.0f, 12 to -1.0f, 17 to 1.5f, 20 to 1.5f, 24 to 1.0f, 28 to 1.0f), -23f, 2.2f),
+        karaoke("DJ Remix", mapOf(3 to 3.0f, 5 to 3.5f, 12 to -2.0f, 20 to 2.0f, 24 to 2.5f, 28 to 2.0f), -17f, 4.0f),
+        karaoke("House Music", mapOf(3 to 3.0f, 5 to 3.0f, 12 to -1.5f, 19 to 1.5f, 23 to 2.0f, 27 to 1.5f), -18f, 3.6f),
+        karaoke("Karaoke Profesional", mapOf(2 to -1.0f, 10 to -1.0f, 17 to 1.5f, 20 to 2.0f, 24 to 1.0f, 28 to 1.0f), -22f, 2.5f),
+        karaoke("Live Streaming BIGO / TikTok", mapOf(2 to -1.5f, 8 to -1.0f, 18 to 1.5f, 20 to 2.0f, 23 to 1.5f, 26 to -1.0f), -24f, 2.4f)
+    )
+
+    private fun karaoke(name: String, gains: Map<Int, Float>, thresholdDb: Float, ratio: Float) = RrProEqPreset(
+        id = -1000L - name.hashCode(),
+        name = name,
+        category = PresetCategory.FACTORY,
+        bands = buildCustomCurve(gains),
+        compressor = CompressorState(
+            enabled = true,
+            thresholdDb = thresholdDb,
+            ratio = ratio,
+            attackMs = 14f,
+            releaseMs = 125f,
+            kneeDb = 7f,
+            makeupGainDb = 1.5f
+        ),
+        knobs = MasterKnobsState(clarity = 30f, virtualizer = 12f, limiterCeilingDb = -0.5f, limiterDriveDb = 1f, surround = 10f),
+        rotation360 = Rotation360State(enabled = false, speedHz = 0.2f, direction = RotationDirection.CLOCKWISE, depthPercent = 60f, surroundWidthPercent = 60f)
     )
 
     private fun buildCustomCurve(
