@@ -46,7 +46,7 @@ jobs:
             exit 0
           fi
           APP_CODE="$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')"
-          PUBLISHED_CODE="$(grep -oE '"versionCode"\\s*:\\s*[0-9]+' version.json | awk -F: '{gsub(/[[:space:]]/, "", $2); print $2}')"
+          PUBLISHED_CODE="$(grep -oE '"versionCode"[[:space:]]*:[[:space:]]*[0-9]+' version.json | awk -F: '{gsub(/[[:space:]]/, "", $2); print $2}')"
           if [ -z "$APP_CODE" ] || [ -z "$PUBLISHED_CODE" ]; then
             echo "::error::Could not read app or published versionCode."
             exit 1
