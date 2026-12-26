@@ -9,6 +9,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rr.proeq.audio.AudioEngineService
 import com.rr.proeq.audio.AudioEngineUiState
+import com.rr.proeq.BuildConfig
+import com.rr.proeq.assistant.AiMusicAssistantEngine
+import com.rr.proeq.assistant.AssistantApiClient
+import com.rr.proeq.assistant.AssistantAudioAnalysis
+import com.rr.proeq.assistant.MusicAssistantProposal
 import com.rr.proeq.data.FactoryPresets
 import com.rr.proeq.data.PresetRepository
 import com.rr.proeq.model.CompressorState
@@ -25,6 +30,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -131,6 +138,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val updated = repository.overwritePreset(toUpdate)
             AudioEngineService.getInstance()?.markPresetSaved(updated)
             showToast("Preset '${updated.name}' diperbarui")
+        }
+    }
+
+
+    suspend fun proposeMusicAssistant(
+        command: String,
+        current: RrProEqPreset,
+        analysis: AssistantAudioAnalysis
+    ): MusicAssistantProposal = withContext(Dispatchers.IO) {
+        val online = runCatching {
+            AssistantApiClient.propose(BuildConfig.AI_ASSISTANT_API_URL, command, current, analysis)
+        }.getOrNull()
+        online ?: AiMusicAssistantEngine.propose(
+            command,
+            current,
+            analysis.spectrum31,
+            analysis.peakDbfs,
+            analysis.rmsDbfs,
+            analysis.spectralCentroidHz
+        ).let { fallback ->
+            fallback.copy(
+                reply = "Mode lokal (backend AI online belum tersambung): ${fallback.reply}",
+                spectrumSummary = "${fallback.spectrumSummary} Perintah bahasa bebas online aktif setelah URL Cloud Run dipasang."
+            )
         }
     }
 
