@@ -197,6 +197,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun importPresetJsonFromClipboard() {
+        val raw = readFromClipboard()
+        if (raw.isBlank()) {
+            showToast("Clipboard kosong. Salin JSON preset terlebih dahulu.")
+            return
+        }
+        val parsed = GeminiPresetParser.parseFromGeminiResponse(raw)
+        parsed.onSuccess { preset ->
+            applyAndOptionallySaveAiPreset(preset, saveToDb = true)
+            showToast("Preset '${preset.name}' berhasil diimpor")
+        }.onFailure {
+            showToast("JSON preset tidak valid atau tidak dikenali")
+        }
+    }
+
     fun exportPresetJsonToClipboard(preset: RrProEqPreset) {
         val json = GeminiPresetParser.exportPresetToJson(preset)
         copyToClipboard("Rr Pro EQ Preset", json)
