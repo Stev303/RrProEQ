@@ -746,6 +746,9 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                 proModulesJson = proModulesState.toJson()
             ),
             liveSpectrum = state.spectrumMagnitudes,
+            peakDbfs = state.peakDbfs,
+            rmsDbfs = state.rmsDbfs,
+            spectralCentroidHz = state.spectralCentroidHz,
             onDismiss = { showAiMusicAssistant = false },
             onPreview = { viewModel.previewAssistantPreset(it) },
             onApply = { viewModel.applyAssistantPreset(it) },
