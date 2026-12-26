@@ -1,0 +1,54 @@
+name: Bagikan Preset Komunitas
+description: Kirim preset audio JSON agar dapat ditinjau dan dibagikan ke pengguna Rr Pro EQ.
+title: "[Preset] "
+body:
+  - type: input
+    id: preset_name
+    attributes:
+      label: Nama preset
+      placeholder: Contoh: Karaoke Dangdut Koplo
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kategori
+      options:
+        - Instrumen
+        - Dangdut Koplo
+        - Dangdut Original
+        - Pop Indonesia
+        - Rock
+        - Slow Rock
+        - Reggae
+        - Campursari
+        - Akustik
+        - DJ Remix
+        - House Music
+        - Karaoke Profesional
+        - Live Streaming BIGO / TikTok
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi dan perangkat/audio yang cocok
+      description: Jelaskan karakter preset dan catatan level aman.
+    validations:
+      required: true
+  - type: textarea
+    id: preset_json
+    attributes:
+      label: JSON preset
+      description: Di aplikasi pilih Preset > ekspor/salin JSON, lalu tempel seluruh JSON di sini.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Persetujuan
+      options:
+        - label: Saya membuat preset ini atau memiliki izin untuk membagikannya.
+          required: true
