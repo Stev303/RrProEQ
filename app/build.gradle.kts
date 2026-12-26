@@ -5,19 +5,18 @@ plugins {
 }
 
 android {
-    val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-    val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val stableStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val stableStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val stableKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val stableKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
 
     signingConfigs {
         create("release") {
-            if (!releaseStorePath.isNullOrBlank()) {
-                storeFile = file(releaseStorePath)
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
+            require(!stableStorePath.isNullOrBlank()) { "Stable signing keystore is not configured." }
+            storeFile = file(stableStorePath)
+            storePassword = stableStorePassword
+            keyAlias = stableKeyAlias
+            keyPassword = stableKeyPassword
         }
     }
 
@@ -28,14 +27,15 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 19
-        versionName = "2.5.1"
+        versionCode = 20
+        versionName = "2.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("release")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
