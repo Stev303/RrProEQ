@@ -42,3 +42,18 @@ Baca `QA_AUDIT.md` dan `INTEGRATION_STATUS_PRO_MODULES.md` untuk status pemeriks
 ## Peringatan lisensi sebelum publikasi
 
 Source `TrialLicenseManager.kt` masih memuat secret HMAC simetris di aplikasi. Karena repository saat ini publik, secret tersebut dapat dibaca dari source/APK. Sistem lisensi ini belum aman untuk distribusi komersial publik. Migrasikan ke tanda tangan asimetris atau validasi server sebelum mengandalkan aktivasi PRO sebagai kontrol keamanan.
+
+
+## Signing APK dan pembaruan
+
+Rilis harus memakai keystore Android yang sama setiap kali agar Android dapat memasang APK baru sebagai pembaruan tanpa menghapus data aplikasi. Jangan commit keystore atau password ke repository.
+
+Workflow membaca repository secrets berikut saat membuat rilis:
+- `ANDROID_KEYSTORE_BASE64`: isi file keystore yang di-encode Base64.
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+APK debug tetap hanya untuk CI; workflow menerbitkan rilis hanya jika signing secrets tersedia. Gunakan keystore yang sama dengan APK yang sudah terpasang. Jika APK lama berasal dari GitHub Actions yang memakai debug signing runner sementara, kunci tersebut tidak dapat dipulihkan dari source dan APK bertanda tangan baru tidak bisa memperbarui instalasi itu tanpa uninstall satu kali.
+
+Kunci aktivasi yang disalin sebagai seluruh pesan WhatsApp kini diekstrak dari token `PRO-XXXX-XXXX-XXXX-XXXX`, jadi teks tambahan sesudah kode tidak merusak validasi PRO Lifetime.
