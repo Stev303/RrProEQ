@@ -77,7 +77,8 @@ fun PresetManagerSheet(
     onRenamePreset: (id: Long, newName: String) -> Unit,
     onDeletePreset: (id: Long) -> Unit,
     onDeleteMultiplePresets: (ids: List<Long>) -> Unit,
-    onExportPresetJson: (RrProEqPreset) -> Unit
+    onExportPresetJson: (RrProEqPreset) -> Unit,
+    onImportPresetJson: () -> Unit
 ) {
     val palette = LocalRrPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -184,6 +185,17 @@ fun PresetManagerSheet(
                 colors = rrTextFieldColors(palette),
                 modifier = Modifier.fillMaxWidth()
             )
+
+            OutlinedButton(
+                onClick = onImportPresetJson,
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                border = BorderStroke(1.dp, palette.accentPrimary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accentPrimary)
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Impor preset dari clipboard", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
 
             val tabs = listOf(
                 "ALL" to "Semua (${allPresets.size})",
