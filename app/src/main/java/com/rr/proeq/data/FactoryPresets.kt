@@ -226,7 +226,7 @@ object FactoryPresets {
     )
 
     private fun karaoke(name: String, gains: Map<Int, Float>, thresholdDb: Float, ratio: Float) = RrProEqPreset(
-        id = -1000L - name.hashCode(),
+        id = -1000L - (name.hashCode().toLong() and 0x7fffffffL),
         name = name,
         category = PresetCategory.FACTORY,
         bands = buildCustomCurve(gains),
