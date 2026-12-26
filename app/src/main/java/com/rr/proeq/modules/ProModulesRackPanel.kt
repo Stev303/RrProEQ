@@ -45,20 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rr.proeq.ui.theme.LocalRrPalette
 import java.util.Locale
 import kotlin.math.roundToInt
-
-// Palet analog studio rack RrProEQ (ganti dengan import tema bila sudah tersedia di com.rr.proeq.ui.theme)
-private val StudioChassisDark = Color(0xFF111418)
-private val StudioPanelDark = Color(0xFF191F26)
-private val StudioCardDark = Color(0xFF14191F)
-private val RackBevel = Color(0xFF2B3440)
-private val AccentCyan = Color(0xFF00E5FF)
-private val AccentAmber = Color(0xFFFFB300)
-private val SafeGreen = Color(0xFF2EE6A6)
-private val DangerCoral = Color(0xFFFF6161)
-private val TextPrimary = Color(0xFFEBF2F7)
-private val TextMuted = Color(0xFF8C9BAA)
 
 @Composable
 fun ProModulesRackPanel(
@@ -79,8 +68,8 @@ fun ProModulesRackPanel(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = StudioPanelDark,
-        border = BorderStroke(1.dp, RackBevel)
+        color = LocalRrPalette.current.panel,
+        border = BorderStroke(1.dp, LocalRrPalette.current.border)
     ) {
         Column(
             modifier = Modifier
@@ -100,12 +89,12 @@ fun ProModulesRackPanel(
                         modifier = Modifier
                             .size(9.dp)
                             .clip(CircleShape)
-                            .background(if (state.bypassAll) Color(0xFF4B5663) else AccentCyan)
+                            .background(if (state.bypassAll) LocalRrPalette.current.border else LocalRrPalette.current.accentPrimary)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "PRO DSP MODULES",
-                        color = TextPrimary,
+                        color = LocalRrPalette.current.textPrimary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.2.sp
@@ -116,13 +105,13 @@ fun ProModulesRackPanel(
                     RackPillButton(
                         label = if (state.bypassAll) "BYPASSED" else "ACTIVE",
                         active = !state.bypassAll,
-                        activeColor = AccentCyan,
+                        activeColor = LocalRrPalette.current.accentPrimary,
                         onClick = { viewModel.toggleBypassAll(adapter) }
                     )
                     RackPillButton(
                         label = "RESET",
                         active = false,
-                        activeColor = AccentAmber,
+                        activeColor = LocalRrPalette.current.accentSecondary,
                         onClick = { viewModel.resetAll(adapter) }
                     )
                 }
@@ -139,7 +128,7 @@ fun ProModulesRackPanel(
                     RackChip(
                         text = preset.label,
                         selected = false,
-                        color = AccentAmber,
+                        color = LocalRrPalette.current.accentSecondary,
                         onClick = { viewModel.applyQuickPreset(preset, adapter) }
                     )
                 }
@@ -150,7 +139,7 @@ fun ProModulesRackPanel(
                 title = "BASS ENHANCEMENT",
                 badgeText = "${state.bassEnhancement.amount.roundToInt()}%",
                 enabled = state.bassEnhancement.enabled && !state.bypassAll,
-                accent = AccentAmber,
+                accent = LocalRrPalette.current.accentSecondary,
                 expanded = expandBass,
                 meterFraction = meters.bassDrivePct / 100f,
                 onToggleEnabled = { viewModel.setBassEnabled(!state.bassEnhancement.enabled, adapter) },
@@ -161,7 +150,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.bassEnhancement.amount.roundToInt()}%",
                     value = state.bassEnhancement.amount,
                     range = 0f..100f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setBassAmount(it, adapter) }
                 )
                 RackSliderRow(
@@ -169,14 +158,14 @@ fun ProModulesRackPanel(
                     valueText = "${state.bassEnhancement.focusHz.roundToInt()} Hz",
                     value = state.bassEnhancement.focusHz,
                     range = 35f..120f,
-                    accent = AccentCyan,
+                    accent = LocalRrPalette.current.accentPrimary,
                     onValueChange = { viewModel.setBassFocusHz(it, adapter) }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RackChip(
                         text = "Tight Sub Guard (<32 Hz)",
                         selected = state.bassEnhancement.tightSubGuard,
-                        color = SafeGreen,
+                        color = LocalRrPalette.current.accentTertiary,
                         onClick = { viewModel.setBassTightGuard(!state.bassEnhancement.tightSubGuard, adapter) }
                     )
                 }
@@ -187,7 +176,7 @@ fun ProModulesRackPanel(
                 title = "ANALOG WARMTH",
                 badgeText = "${state.analogWarmth.character.label.uppercase()} · ${state.analogWarmth.amount.roundToInt()}%",
                 enabled = state.analogWarmth.enabled && !state.bypassAll,
-                accent = AccentAmber,
+                accent = LocalRrPalette.current.accentSecondary,
                 expanded = expandWarmth,
                 meterFraction = meters.warmthSatPct / 100f,
                 onToggleEnabled = { viewModel.setWarmthEnabled(!state.analogWarmth.enabled, adapter) },
@@ -198,7 +187,7 @@ fun ProModulesRackPanel(
                         RackChip(
                             text = ch.label,
                             selected = state.analogWarmth.character == ch,
-                            color = AccentAmber,
+                            color = LocalRrPalette.current.accentSecondary,
                             onClick = { viewModel.setWarmthCharacter(ch, adapter) }
                         )
                     }
@@ -208,7 +197,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.analogWarmth.amount.roundToInt()}%",
                     value = state.analogWarmth.amount,
                     range = 0f..100f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setWarmthAmount(it, adapter) }
                 )
             }
@@ -218,7 +207,7 @@ fun ProModulesRackPanel(
                 title = "HARMONIC GENERATOR",
                 badgeText = "${state.harmonicGenerator.amount.roundToInt()}%",
                 enabled = state.harmonicGenerator.enabled && !state.bypassAll,
-                accent = AccentCyan,
+                accent = LocalRrPalette.current.accentPrimary,
                 expanded = expandHarmonic,
                 meterFraction = meters.harmonicSheenPct / 100f,
                 onToggleEnabled = { viewModel.setHarmonicEnabled(!state.harmonicGenerator.enabled, adapter) },
@@ -229,7 +218,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.harmonicGenerator.amount.roundToInt()}%",
                     value = state.harmonicGenerator.amount,
                     range = 0f..100f,
-                    accent = AccentCyan,
+                    accent = LocalRrPalette.current.accentPrimary,
                     onValueChange = { viewModel.setHarmonicAmount(it, adapter) }
                 )
                 RackSliderRow(
@@ -237,7 +226,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.harmonicGenerator.focusHz.roundToInt()} Hz",
                     value = state.harmonicGenerator.focusHz,
                     range = 1200f..10000f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setHarmonicFocusHz(it, adapter) }
                 )
                 RackSliderRow(
@@ -245,7 +234,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.harmonicGenerator.oddEvenMix.roundToInt()}% Odd",
                     value = state.harmonicGenerator.oddEvenMix,
                     range = 0f..100f,
-                    accent = AccentCyan,
+                    accent = LocalRrPalette.current.accentPrimary,
                     onValueChange = { viewModel.setHarmonicOddEvenMix(it, adapter) }
                 )
             }
@@ -255,7 +244,7 @@ fun ProModulesRackPanel(
                 title = "PUNCH CONTROL",
                 badgeText = "${state.punchControl.mode.label.uppercase()} · ${state.punchControl.amount.roundToInt()}%",
                 enabled = state.punchControl.enabled && !state.bypassAll,
-                accent = AccentCyan,
+                accent = LocalRrPalette.current.accentPrimary,
                 expanded = expandPunch,
                 meterFraction = meters.punchDeltaPct / 100f,
                 onToggleEnabled = { viewModel.setPunchEnabled(!state.punchControl.enabled, adapter) },
@@ -266,7 +255,7 @@ fun ProModulesRackPanel(
                         RackChip(
                             text = mode.label,
                             selected = state.punchControl.mode == mode,
-                            color = AccentCyan,
+                            color = LocalRrPalette.current.accentPrimary,
                             onClick = { viewModel.setPunchMode(mode, adapter) }
                         )
                     }
@@ -276,7 +265,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.punchControl.amount.roundToInt()}%",
                     value = state.punchControl.amount,
                     range = 0f..100f,
-                    accent = AccentCyan,
+                    accent = LocalRrPalette.current.accentPrimary,
                     onValueChange = { viewModel.setPunchAmount(it, adapter) }
                 )
                 RackSliderRow(
@@ -284,7 +273,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.punchControl.attackMs.roundToInt()} ms",
                     value = state.punchControl.attackMs,
                     range = 2f..60f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setPunchAttackMs(it, adapter) }
                 )
                 RackSliderRow(
@@ -292,7 +281,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.punchControl.releaseMs.roundToInt()} ms",
                     value = state.punchControl.releaseMs,
                     range = 35f..400f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setPunchReleaseMs(it, adapter) }
                 )
             }
@@ -302,7 +291,7 @@ fun ProModulesRackPanel(
                 title = "DE-ESSER",
                 badgeText = if (meters.deEsserGrDb > 0f) "-${meters.deEsserGrDb} dB GR" else "${state.deEsser.frequencyHz.roundToInt()} Hz",
                 enabled = state.deEsser.enabled && !state.bypassAll,
-                accent = DangerCoral,
+                accent = LocalRrPalette.current.danger,
                 expanded = expandDeEsser,
                 meterFraction = (meters.deEsserGrDb / 9f).coerceIn(0f, 1f),
                 onToggleEnabled = { viewModel.setDeEsserEnabled(!state.deEsser.enabled, adapter) },
@@ -313,7 +302,7 @@ fun ProModulesRackPanel(
                         RackChip(
                             text = width.label,
                             selected = state.deEsser.width == width,
-                            color = DangerCoral,
+                            color = LocalRrPalette.current.danger,
                             onClick = { viewModel.setDeEsserWidth(width, adapter) }
                         )
                     }
@@ -323,7 +312,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.deEsser.amount.roundToInt()}%",
                     value = state.deEsser.amount,
                     range = 0f..100f,
-                    accent = DangerCoral,
+                    accent = LocalRrPalette.current.danger,
                     onValueChange = { viewModel.setDeEsserAmount(it, adapter) }
                 )
                 RackSliderRow(
@@ -331,7 +320,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.deEsser.frequencyHz.roundToInt()} Hz",
                     value = state.deEsser.frequencyHz,
                     range = 4000f..9000f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setDeEsserFrequencyHz(it, adapter) }
                 )
             }
@@ -341,7 +330,7 @@ fun ProModulesRackPanel(
                 title = "FREQUENCY MASKING ASSISTANT",
                 badgeText = if (state.detectedConflicts.isEmpty()) "CLEAN" else "${state.detectedConflicts.size} ISU",
                 enabled = state.maskingConfig.enabled && !state.bypassAll,
-                accent = SafeGreen,
+                accent = LocalRrPalette.current.accentTertiary,
                 expanded = expandMasking,
                 meterFraction = (state.detectedConflicts.size / 5f).coerceIn(0f, 1f),
                 onToggleEnabled = { viewModel.setMaskingEnabled(!state.maskingConfig.enabled, adapter) },
@@ -352,7 +341,7 @@ fun ProModulesRackPanel(
                     valueText = "${state.maskingConfig.sensitivity.roundToInt()}%",
                     value = state.maskingConfig.sensitivity,
                     range = 10f..100f,
-                    accent = SafeGreen,
+                    accent = LocalRrPalette.current.accentTertiary,
                     onValueChange = { viewModel.setMaskingSensitivity(it, adapter) }
                 )
                 RackSliderRow(
@@ -360,7 +349,7 @@ fun ProModulesRackPanel(
                     valueText = "-${String.format(Locale.US, "%.1f", state.maskingConfig.maxCutDb)} dB",
                     value = state.maskingConfig.maxCutDb,
                     range = 1f..7.5f,
-                    accent = AccentAmber,
+                    accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setMaskingMaxCutDb(it, adapter) }
                 )
                 Row(
@@ -370,13 +359,13 @@ fun ProModulesRackPanel(
                     RackChip(
                         text = "Lindungi Vokal",
                         selected = state.maskingConfig.protectVocals,
-                        color = AccentCyan,
+                        color = LocalRrPalette.current.accentPrimary,
                         onClick = { viewModel.setMaskingProtectVocals(!state.maskingConfig.protectVocals, adapter) }
                     )
                     RackChip(
                         text = "Safe Limiter Clamp",
                         selected = state.maskingConfig.autoSafeClamp,
-                        color = SafeGreen,
+                        color = LocalRrPalette.current.accentTertiary,
                         onClick = { viewModel.setMaskingSafeClamp(!state.maskingConfig.autoSafeClamp, adapter) }
                     )
                 }
@@ -390,8 +379,8 @@ fun ProModulesRackPanel(
                         onClick = { viewModel.scanMasking(adapter) },
                         modifier = Modifier.weight(1f).height(36.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, AccentCyan),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentCyan)
+                        border = BorderStroke(1.dp, LocalRrPalette.current.accentPrimary),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalRrPalette.current.accentPrimary)
                     ) {
                         Text("Pindai Kurva", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
@@ -400,8 +389,8 @@ fun ProModulesRackPanel(
                         modifier = Modifier.weight(1f).height(36.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = SafeGreen,
-                            contentColor = StudioChassisDark
+                            containerColor = LocalRrPalette.current.accentTertiary,
+                            contentColor = LocalRrPalette.current.chassis
                         )
                     ) {
                         Text("Terapkan Fix", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -413,8 +402,8 @@ fun ProModulesRackPanel(
                         onClick = { viewModel.clearMaskingFix(adapter) },
                         modifier = Modifier.fillMaxWidth().height(34.dp),
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, AccentAmber),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentAmber)
+                        border = BorderStroke(1.dp, LocalRrPalette.current.accentSecondary),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalRrPalette.current.accentSecondary)
                     ) {
                         Text("Batalkan / Undo Cut Masking", fontSize = 11.sp)
                     }
@@ -423,21 +412,21 @@ fun ProModulesRackPanel(
                 if (state.lastScanDone && state.detectedConflicts.isEmpty()) {
                     Text(
                         text = "Kurva seimbang — tidak ada tumpang tindih frekuensi yang berat.",
-                        color = SafeGreen,
+                        color = LocalRrPalette.current.accentTertiary,
                         fontSize = 11.sp
                     )
                 } else {
                     state.detectedConflicts.forEach { conflict ->
                         val sevColor = when (conflict.severity) {
-                            MaskingSeverity.HIGH -> DangerCoral
-                            MaskingSeverity.MEDIUM -> AccentAmber
-                            MaskingSeverity.LOW -> AccentCyan
+                            MaskingSeverity.HIGH -> LocalRrPalette.current.danger
+                            MaskingSeverity.MEDIUM -> LocalRrPalette.current.accentSecondary
+                            MaskingSeverity.LOW -> LocalRrPalette.current.accentPrimary
                         }
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(StudioChassisDark)
+                                .background(LocalRrPalette.current.chassis)
                                 .border(1.dp, sevColor.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
                                 .padding(8.dp)
                         ) {
@@ -448,7 +437,7 @@ fun ProModulesRackPanel(
                             ) {
                                 Text(
                                     text = "${conflict.title} (${conflict.rangeLabel})",
-                                    color = TextPrimary,
+                                    color = LocalRrPalette.current.textPrimary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -465,7 +454,7 @@ fun ProModulesRackPanel(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = conflict.description,
-                                color = TextMuted,
+                                color = LocalRrPalette.current.textMuted,
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp
                             )
@@ -493,8 +482,8 @@ private fun ModuleCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(StudioCardDark)
-            .border(1.dp, if (enabled) accent.copy(alpha = 0.55f) else RackBevel, RoundedCornerShape(10.dp))
+            .background(LocalRrPalette.current.card)
+            .border(1.dp, if (enabled) accent.copy(alpha = 0.55f) else LocalRrPalette.current.border, RoundedCornerShape(10.dp))
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -510,13 +499,13 @@ private fun ModuleCard(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(if (enabled) accent else Color(0xFF424E5B))
+                        .background(if (enabled) accent else LocalRrPalette.current.textMuted)
                         .clickable { onToggleEnabled() }
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = title,
-                    color = if (enabled) TextPrimary else TextMuted,
+                    color = if (enabled) LocalRrPalette.current.textPrimary else LocalRrPalette.current.textMuted,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.9.sp,
@@ -527,7 +516,7 @@ private fun ModuleCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = badgeText,
-                    color = if (enabled) accent else TextMuted,
+                    color = if (enabled) accent else LocalRrPalette.current.textMuted,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -567,8 +556,8 @@ private fun RackSliderRow(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = label, color = TextMuted, fontSize = 10.sp)
-            Text(text = valueText, color = TextPrimary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = label, color = LocalRrPalette.current.textMuted, fontSize = 10.sp)
+            Text(text = valueText, color = LocalRrPalette.current.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         }
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
@@ -577,7 +566,7 @@ private fun RackSliderRow(
             colors = SliderDefaults.colors(
                 thumbColor = accent,
                 activeTrackColor = accent,
-                inactiveTrackColor = RackBevel
+                inactiveTrackColor = LocalRrPalette.current.border
             ),
             modifier = Modifier.height(26.dp)
         )
@@ -591,6 +580,7 @@ private fun SegmentedLedBar(
     modifier: Modifier = Modifier,
     segments: Int = 20
 ) {
+    val palette = LocalRrPalette.current
     Canvas(modifier = modifier) {
         val gap = 2.dp.toPx()
         val segWidth = ((size.width - gap * (segments - 1)) / segments).coerceAtLeast(1f)
@@ -598,8 +588,8 @@ private fun SegmentedLedBar(
         for (i in 0 until segments) {
             val isLit = i < litCount
             val color = when {
-                !isLit -> Color(0xFF222A33)
-                i >= segments - 2 -> DangerCoral
+                !isLit -> palette.borderSubtle
+                i >= segments - 2 -> palette.danger
                 else -> accent
             }
             drawRoundRect(
@@ -622,14 +612,14 @@ private fun RackPillButton(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(5.dp))
-            .background(if (active) activeColor.copy(alpha = 0.16f) else StudioChassisDark)
-            .border(1.dp, if (active) activeColor else RackBevel, RoundedCornerShape(5.dp))
+            .background(if (active) activeColor.copy(alpha = 0.16f) else LocalRrPalette.current.chassis)
+            .border(1.dp, if (active) activeColor else LocalRrPalette.current.border, RoundedCornerShape(5.dp))
             .clickable { onClick() }
             .padding(horizontal = 7.dp, vertical = 3.dp)
     ) {
         Text(
             text = label,
-            color = if (active) activeColor else TextMuted,
+            color = if (active) activeColor else LocalRrPalette.current.textMuted,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp
@@ -647,14 +637,14 @@ private fun RackChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(7.dp))
-            .background(if (selected) color.copy(alpha = 0.15f) else StudioChassisDark)
-            .border(1.dp, if (selected) color else RackBevel, RoundedCornerShape(7.dp))
+            .background(if (selected) color.copy(alpha = 0.15f) else LocalRrPalette.current.chassis)
+            .border(1.dp, if (selected) color else LocalRrPalette.current.border, RoundedCornerShape(7.dp))
             .clickable { onClick() }
             .padding(horizontal = 9.dp, vertical = 5.dp)
     ) {
         Text(
             text = text,
-            color = if (selected) color else TextMuted,
+            color = if (selected) color else LocalRrPalette.current.textMuted,
             fontSize = 10.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1

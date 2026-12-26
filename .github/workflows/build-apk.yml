@@ -103,10 +103,10 @@ jobs:
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2.5.3-${{ github.run_number }}
-          name: Rr Pro EQ v2.5.3 (Android 7.0+ Universal)
+          tag_name: android-v2.5.4-${{ github.run_number }}
+          name: Rr Pro EQ v2.5.4 (Android 7.0+ Universal)
           body: |
-            Rilis **Rr Pro EQ v2.5.3** memakai signing identitas stabil agar pembaruan dapat dipasang di atas instalasi yang sudah ada.
+            Rilis **Rr Pro EQ v2.5.4** memakai signing identitas stabil agar pembaruan dapat dipasang di atas instalasi yang sudah ada.
           files: Rr-Pro-EQ.apk
           prerelease: false
           make_latest: true
