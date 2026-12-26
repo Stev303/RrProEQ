@@ -32,16 +32,18 @@ class ProModulesViewModel : ViewModel() {
     fun setMultibandCompressorEnabled(enabled: Boolean, adapter: ProModulesDspAdapter) =
         updateState(adapter) { it.copy(multibandCompressor = it.multibandCompressor.copy(enabled = enabled)) }
 
-    fun setMultibandBand(low: Boolean, thresholdDb: Float? = null, ratio: Float? = null, adapter: ProModulesDspAdapter) =
+    fun setMultibandBand(band: String, thresholdDb: Float? = null, ratio: Float? = null, adapter: ProModulesDspAdapter) =
         updateState(adapter) {
             val current = it.multibandCompressor
-            val next = when {
-                low -> current.copy(
+            val next = when (band) {
+                "low" -> current.copy(
                     lowThresholdDb = thresholdDb?.coerceIn(-40f, 0f) ?: current.lowThresholdDb,
                     lowRatio = ratio?.coerceIn(1f, 12f) ?: current.lowRatio
                 )
-                ratio != null && thresholdDb == null -> current.copy(midRatio = ratio.coerceIn(1f, 12f))
-                thresholdDb != null && ratio == null -> current.copy(midThresholdDb = thresholdDb.coerceIn(-40f, 0f))
+                "mid" -> current.copy(
+                    midThresholdDb = thresholdDb?.coerceIn(-40f, 0f) ?: current.midThresholdDb,
+                    midRatio = ratio?.coerceIn(1f, 12f) ?: current.midRatio
+                )
                 else -> current.copy(
                     highThresholdDb = thresholdDb?.coerceIn(-40f, 0f) ?: current.highThresholdDb,
                     highRatio = ratio?.coerceIn(1f, 12f) ?: current.highRatio
