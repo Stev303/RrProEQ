@@ -43,12 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import com.rr.proeq.assistant.AiMusicAssistantEngine
 import com.rr.proeq.assistant.MusicAssistantProposal
 import com.rr.proeq.model.RrProEqPreset
@@ -115,6 +113,22 @@ fun AiMusicAssistantDialog(
                     fontSize = 11.sp,
                     lineHeight = 15.sp
                 )
+                val liveLow = liveSpectrum.take(8).average().toFloat().coerceIn(0f, 1f)
+                val liveMid = liveSpectrum.drop(8).take(13).average().toFloat().coerceIn(0f, 1f)
+                val liveHigh = liveSpectrum.drop(21).take(10).average().toFloat().coerceIn(0f, 1f)
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(palette.recessed, RoundedCornerShape(9.dp)).padding(9.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text("Analisis spektrum real-time", color = palette.accentPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (liveSpectrum.any { it > 0.01f })
+                            String.format(Locale.US, "LOW %.0f%%  •  MID %.0f%%  •  HIGH %.0f%%", liveLow * 100f, liveMid * 100f, liveHigh * 100f)
+                        else "Belum ada sinyal terukur dari sesi audio yang didukung.",
+                        color = palette.textSecondary,
+                        fontSize = 10.sp
+                    )
+                }
                 if (messages.isEmpty()) {
                     Text(
                         "Contoh: “bass lebih tegas”, “vokal lebih jelas”, “buat lebih hangat”, atau “seimbangkan audio”.",
