@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,12 +48,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import com.rr.proeq.assistant.AiMusicAssistantEngine
+import com.rr.proeq.assistant.AssistantAudioAnalysis
 import com.rr.proeq.assistant.MusicAssistantProposal
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.rrTextFieldColors
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun AiMusicAssistantDialog(
@@ -66,13 +68,16 @@ fun AiMusicAssistantDialog(
     onApply: (RrProEqPreset) -> Unit,
     onUndoAll: () -> Unit,
     onSaveAsPreset: (RrProEqPreset) -> Unit,
-    onOpenGeminiBridge: () -> Unit
+    onOpenGeminiBridge: () -> Unit,
+    onPropose: suspend (String, RrProEqPreset, AssistantAudioAnalysis) -> MusicAssistantProposal
 ) {
     val palette = LocalRrPalette.current
     val context = LocalContext.current
     var command by remember { mutableStateOf("") }
     var proposal by remember { mutableStateOf<MusicAssistantProposal?>(null) }
     var previewStarted by remember { mutableStateOf(false) }
+    var isAnalyzing by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
 
     val voiceLauncher = rememberLauncherForActivityResult(
@@ -86,12 +91,28 @@ fun AiMusicAssistantDialog(
 
     fun submitCommand() {
         val request = command.trim()
-        if (request.isBlank()) return
-        val result = AiMusicAssistantEngine.propose(request, currentPreset, liveSpectrum, peakDbfs, rmsDbfs, spectralCentroidHz)
-        proposal = result
-        previewStarted = false
-        messages.add(request to result.reply)
-        command = ""
+        if (request.isBlank() || isAnalyzing) return
+        isAnalyzing = true
+        coroutineScope.launch {
+            val result = runCatching {
+                onPropose(
+                    request,
+                    currentPreset,
+                    AssistantAudioAnalysis(liveSpectrum, peakDbfs, rmsDbfs, spectralCentroidHz)
+                )
+            }.getOrElse { error ->
+                MusicAssistantProposal(
+                    reply = "Analisis gagal: ${error.message ?: "periksa koneksi dan endpoint backend."}",
+                    preset = currentPreset,
+                    spectrumSummary = "Tidak ada perubahan DSP yang disiapkan."
+                )
+            }
+            proposal = result
+            previewStarted = false
+            messages.add(request to result.reply)
+            command = ""
+            isAnalyzing = false
+        }
     }
 
     AlertDialog(
@@ -168,7 +189,7 @@ fun AiMusicAssistantDialog(
                     OutlinedTextField(
                         value = command,
                         onValueChange = { command = it },
-                        placeholder = { Text("Ketik perintah audio…", fontSize = 11.sp) },
+                        placeholder = { Text(if (isAnalyzing) "Menganalisis audio…" else "Ketik perintah audio…", fontSize = 11.sp) },
                         singleLine = true,
                         colors = rrTextFieldColors(palette),
                         modifier = Modifier.weight(1f)
@@ -183,7 +204,7 @@ fun AiMusicAssistantDialog(
                     }) {
                         Icon(Icons.Default.Mic, contentDescription = "Perintah suara", tint = palette.accentSecondary)
                     }
-                    IconButton(onClick = { submitCommand() }) {
+                    IconButton(onClick = { submitCommand() }, enabled = !isAnalyzing) {
                         Icon(Icons.Default.Send, contentDescription = "Kirim perintah", tint = palette.accentPrimary)
                     }
                 }
