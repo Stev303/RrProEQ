@@ -88,6 +88,8 @@ import com.rr.proeq.modules.DynamicsHint
 import com.rr.proeq.modules.ProModulesDspAdapter
 import com.rr.proeq.modules.ProModulesRackPanel
 import com.rr.proeq.ui.MainViewModel
+import com.rr.proeq.model.RrProEqPreset
+import com.rr.proeq.ui.components.AiMusicAssistantDialog
 import com.rr.proeq.ui.components.AiPresetDialog
 import com.rr.proeq.ui.components.AppUpdateDialog
 import com.rr.proeq.ui.components.PresetManagerSheet
@@ -148,6 +150,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showAiDialog by remember { mutableStateOf(false) }
+    var showAiMusicAssistant by remember { mutableStateOf(false) }
     var showPresetSheet by remember { mutableStateOf(false) }
     var showActivationModal by remember { mutableStateOf(false) }
     var showSkinDialog by remember { mutableStateOf(false) }
@@ -359,12 +362,12 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         // Compact Right Actions: AI, Save, More Menu
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
-                                onClick = { showAiDialog = true },
+                                onClick = { showAiMusicAssistant = true },
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.AutoAwesome,
-                                    contentDescription = "Gemini AI Preset Bridge",
+                                    contentDescription = "AI Music Assistant",
                                     tint = palette.accentPrimary,
                                     modifier = Modifier.size(21.dp)
                                 )
@@ -727,6 +730,31 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             onDismiss = { showSaveDialog = false },
             onSaveAsNew = { name -> viewModel.saveAsNewPreset(name) },
             onOverwriteExisting = { name -> viewModel.overwriteCurrentPreset(name) }
+        )
+    }
+
+    if (showAiMusicAssistant) {
+        AiMusicAssistantDialog(
+            currentPreset = RrProEqPreset(
+                id = state.activePresetId,
+                name = state.activePresetName,
+                category = state.activePresetCategory,
+                bands = state.bands,
+                compressor = state.compressor,
+                knobs = state.knobs,
+                rotation360 = state.rotation360,
+                proModulesJson = proModulesState.toJson()
+            ),
+            liveSpectrum = state.spectrumMagnitudes,
+            onDismiss = { showAiMusicAssistant = false },
+            onPreview = { viewModel.previewAssistantPreset(it) },
+            onApply = { viewModel.applyAssistantPreset(it) },
+            onUndoAll = { viewModel.undoAssistantChanges() },
+            onSaveAsPreset = { viewModel.saveAssistantPreset(it) },
+            onOpenGeminiBridge = {
+                showAiMusicAssistant = false
+                showAiDialog = true
+            }
         )
     }
 
