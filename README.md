@@ -46,16 +46,6 @@ Source `TrialLicenseManager.kt` masih memuat secret HMAC simetris di aplikasi. K
 
 ## Signing APK dan pembaruan
 
-Rilis harus memakai keystore Android yang sama setiap kali agar Android dapat memasang APK baru sebagai pembaruan tanpa menghapus data aplikasi. Jangan commit keystore atau password ke repository.
+Versi 2.5.0 memakai keystore stabil `keystores/rrproeq-debug.keystore`. Workflow sekarang mengambil kembali file dan konfigurasi signing dari commit historis yang sama, lalu memakai sertifikat itu untuk APK debug dan release. Dengan begitu APK uji maupun rilis mempertahankan identitas yang sama seperti versi 2.5.0, dan `versionCode` dinaikkan ke 20.
 
-Workflow membaca repository secrets berikut saat membuat rilis:
-- `ANDROID_KEYSTORE_BASE64`: isi file keystore yang di-encode Base64.
-- `ANDROID_KEYSTORE_PASSWORD`
-- `ANDROID_KEY_ALIAS`
-- `ANDROID_KEY_PASSWORD`
-
-APK debug tetap hanya untuk CI; workflow menerbitkan rilis hanya jika signing secrets tersedia. Versi 2.5.0 memakai keystore stabil `keystores/rrproeq-debug.keystore` (file itu ada di riwayat Git pada commit `52360c90954d4f8ae6e30ad0a4ccc4473a6def38`). Versi Android-only berikutnya menghapus folder tersebut. Pulihkan file historis yang sama ke mesin pemilik repo, lalu masukkan keempat nilai ke GitHub Actions Secrets agar sertifikat lama tetap dipakai. Hindari menambahkan file keystore ke commit baru. Tanpa keystore lama, APK baru tidak dapat memperbarui instalasi versi lama tanpa uninstall satu kali.
-
-Keystore lama dan password-nya pernah berada di repo publik. Itu berarti pihak lain juga dapat menandatangani APK dengan sertifikat yang sama. Memakai keystore lama menjaga update tanpa uninstall, tetapi signing key harus dianggap terekspos. Rotasi ke keystore privat yang baru akan lebih aman, tetapi memerlukan uninstall satu kali pada instalasi lama.
-
-Kunci aktivasi yang disalin sebagai seluruh pesan WhatsApp kini diekstrak dari token `PRO-XXXX-XXXX-XXXX-XXXX`, jadi teks tambahan sesudah kode tidak merusak validasi PRO Lifetime.
+**Keamanan:** keystore serta password-nya pernah disimpan di repo publik. Kunci signing harus dianggap terekspos; orang lain bisa menandatangani APK yang tampak sebagai pembaruan resmi. Memakai kunci lama menjaga kompatibilitas pemasangan, tetapi bukan pilihan signing yang aman untuk jangka panjang. Rotasi ke kunci privat baru akan memerlukan pengguna memasang ulang sekali.
