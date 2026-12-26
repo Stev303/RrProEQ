@@ -149,13 +149,14 @@ object ProModulesDspEngine {
         val highRatio = 1.0f + deAmt * 3.8f
         val ceiling = if (state.maskingConfig.autoSafeClamp) -1.0f else -0.3f
 
+        val mbc = state.multibandCompressor
         return DynamicsHint(
-            lowBandRatio = round1(lowRatio.coerceIn(1f, 6f)),
-            midBandRatio = round1(midRatio.coerceIn(1f, 6f)),
-            highBandRatio = round1(highRatio.coerceIn(1f, 8f)),
-            lowBandThresholdDb = round1((-14f - bassAmt * 10f).coerceIn(-36f, -4f)),
-            midBandThresholdDb = round1((-15f - punchAmt * 8f).coerceIn(-36f, -4f)),
-            highBandThresholdDb = round1((-12f - deAmt * 14f).coerceIn(-36f, -4f)),
+            lowBandRatio = round1((if (mbc.enabled) mbc.lowRatio else lowRatio).coerceIn(1f, 12f)),
+            midBandRatio = round1((if (mbc.enabled) mbc.midRatio else midRatio).coerceIn(1f, 12f)),
+            highBandRatio = round1((if (mbc.enabled) mbc.highRatio else highRatio).coerceIn(1f, 12f)),
+            lowBandThresholdDb = round1((if (mbc.enabled) mbc.lowThresholdDb else -14f - bassAmt * 10f).coerceIn(-40f, 0f)),
+            midBandThresholdDb = round1((if (mbc.enabled) mbc.midThresholdDb else -15f - punchAmt * 8f).coerceIn(-40f, 0f)),
+            highBandThresholdDb = round1((if (mbc.enabled) mbc.highThresholdDb else -12f - deAmt * 14f).coerceIn(-40f, 0f)),
             deEsserThresholdDb = round1((-10f - deAmt * 18f).coerceIn(-38f, -4f)),
             deEsserRatio = round1((1.0f + deAmt * 5.0f).coerceIn(1f, 8f)),
             punchAttackMs = state.punchControl.attackMs.coerceIn(2f, 60f),
