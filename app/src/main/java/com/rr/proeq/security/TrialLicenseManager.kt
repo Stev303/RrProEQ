@@ -279,7 +279,7 @@ class TrialLicenseManager private constructor(context: Context) {
         // The admin tool copies a full WhatsApp reply, not only the key.
         // Extract the formatted PRO token so trailing message text cannot corrupt it.
         val token = Regex(
-            """(?<![A-Z0-9])PR[O0][\\s-]*((?:[0-9A-HJKMNP-TV-Z]{4}[\\s-]*){4})(?![0-9A-Z])"""
+            """(?<![A-Z0-9])PR[O0][\s-]*((?:[0-9A-HJKMNP-TV-Z]{4}[\s-]*){4})(?![0-9A-Z])"""
         ).find(normalized)?.groupValues?.get(1)
         val cleaned = (token ?: normalized).filter { it in CROCKFORD_ALPHABET }
         val body = when {
