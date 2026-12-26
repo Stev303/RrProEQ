@@ -58,6 +58,9 @@ import java.util.Locale
 fun AiMusicAssistantDialog(
     currentPreset: RrProEqPreset,
     liveSpectrum: List<Float>,
+    peakDbfs: Float,
+    rmsDbfs: Float,
+    spectralCentroidHz: Float,
     onDismiss: () -> Unit,
     onPreview: (RrProEqPreset) -> Unit,
     onApply: (RrProEqPreset) -> Unit,
@@ -84,7 +87,7 @@ fun AiMusicAssistantDialog(
     fun submitCommand() {
         val request = command.trim()
         if (request.isBlank()) return
-        val result = AiMusicAssistantEngine.propose(request, currentPreset, liveSpectrum)
+        val result = AiMusicAssistantEngine.propose(request, currentPreset, liveSpectrum, peakDbfs, rmsDbfs, spectralCentroidHz)
         proposal = result
         previewStarted = false
         messages.add(request to result.reply)
@@ -108,7 +111,7 @@ fun AiMusicAssistantDialog(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text(
-                    "Beri perintah lewat teks atau suara. Assistant membaca spektrum audio aktif dan menyiapkan koreksi DSP untuk preview.",
+                    "Beri perintah lewat teks atau suara. Assistant membaca spektrum, peak, RMS, dan centroid audio aktif untuk menghitung koreksi DSP.",
                     color = palette.textSecondary,
                     fontSize = 11.sp,
                     lineHeight = 15.sp
@@ -123,7 +126,7 @@ fun AiMusicAssistantDialog(
                     Text("Analisis spektrum real-time", color = palette.accentPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                     Text(
                         if (liveSpectrum.any { it > 0.01f })
-                            String.format(Locale.US, "LOW %.0f%%  •  MID %.0f%%  •  HIGH %.0f%%", liveLow * 100f, liveMid * 100f, liveHigh * 100f)
+                            String.format(Locale.US, "LOW %.0f%%  •  MID %.0f%%  •  HIGH %.0f%%  •  Peak %.1f dBFS  •  RMS %.1f dBFS  •  Centroid %.0f Hz", liveLow * 100f, liveMid * 100f, liveHigh * 100f, peakDbfs, rmsDbfs, spectralCentroidHz)
                         else "Belum ada sinyal terukur dari sesi audio yang didukung.",
                         color = palette.textSecondary,
                         fontSize = 10.sp
