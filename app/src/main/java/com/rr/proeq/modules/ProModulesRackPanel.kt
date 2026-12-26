@@ -117,21 +117,26 @@ fun ProModulesRackPanel(
                 }
             }
 
-            // Quick preset bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ProModulesQuickPreset.values().forEach { preset ->
-                    RackChip(
-                        text = preset.label,
-                        selected = false,
-                        color = LocalRrPalette.current.accentSecondary,
-                        onClick = { viewModel.applyQuickPreset(preset, adapter) }
-                    )
-                }
+            // Instrument and karaoke profile selectors
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("PRESET DSP", color = LocalRrPalette.current.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                QuickPresetRow(
+                    presets = listOf(ProModulesQuickPreset.FLAT, ProModulesQuickPreset.VOCAL_CLEAN, ProModulesQuickPreset.WARM_STUDIO, ProModulesQuickPreset.PUNCHY_BASS, ProModulesQuickPreset.BRIGHT_AIR),
+                    adapter = adapter,
+                    viewModel = viewModel
+                )
+                Text("PENGATURAN INSTRUMEN", color = LocalRrPalette.current.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                QuickPresetRow(
+                    presets = listOf(ProModulesQuickPreset.KICK_DRUM, ProModulesQuickPreset.BASS_INSTRUMENT, ProModulesQuickPreset.SNARE_DRUM, ProModulesQuickPreset.HI_HAT_CYMBAL, ProModulesQuickPreset.GUITAR, ProModulesQuickPreset.KEYBOARD_PIANO, ProModulesQuickPreset.STRING_PAD, ProModulesQuickPreset.OTHER_INSTRUMENT),
+                    adapter = adapter,
+                    viewModel = viewModel
+                )
+                Text("PRESET KARAOKE", color = LocalRrPalette.current.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                QuickPresetRow(
+                    presets = listOf(ProModulesQuickPreset.DANGDUT_KOPLO, ProModulesQuickPreset.DANGDUT_ORIGINAL, ProModulesQuickPreset.POP_INDONESIA, ProModulesQuickPreset.ROCK, ProModulesQuickPreset.SLOW_ROCK, ProModulesQuickPreset.REGGAE, ProModulesQuickPreset.CAMPURSARI, ProModulesQuickPreset.ACOUSTIC, ProModulesQuickPreset.DJ_REMIX, ProModulesQuickPreset.HOUSE_MUSIC, ProModulesQuickPreset.KARAOKE_PRO, ProModulesQuickPreset.LIVE_STREAM),
+                    adapter = adapter,
+                    viewModel = viewModel
+                )
             }
 
             // 1) BASS ENHANCEMENT
@@ -462,6 +467,28 @@ fun ProModulesRackPanel(
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun QuickPresetRow(
+    presets: List<ProModulesQuickPreset>,
+    adapter: ProModulesDspAdapter,
+    viewModel: ProModulesViewModel
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        presets.forEach { preset ->
+            RackChip(
+                text = preset.label,
+                selected = false,
+                color = LocalRrPalette.current.accentSecondary,
+                onClick = { viewModel.applyQuickPreset(preset, adapter) }
+            )
         }
     }
 }
