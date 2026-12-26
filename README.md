@@ -42,3 +42,10 @@ Baca `QA_AUDIT.md` dan `INTEGRATION_STATUS_PRO_MODULES.md` untuk status pemeriks
 ## Peringatan lisensi sebelum publikasi
 
 Source `TrialLicenseManager.kt` masih memuat secret HMAC simetris di aplikasi. Karena repository saat ini publik, secret tersebut dapat dibaca dari source/APK. Sistem lisensi ini belum aman untuk distribusi komersial publik. Migrasikan ke tanda tangan asimetris atau validasi server sebelum mengandalkan aktivasi PRO sebagai kontrol keamanan.
+
+
+## Signing APK dan pembaruan
+
+Versi 2.5.0 memakai keystore stabil `keystores/rrproeq-debug.keystore`. Workflow sekarang mengambil kembali file dan konfigurasi signing dari commit historis yang sama, lalu memakai sertifikat itu untuk APK debug dan release. Dengan begitu APK uji maupun rilis mempertahankan identitas yang sama seperti versi 2.5.0, dan `versionCode` dinaikkan ke 20.
+
+**Keamanan:** keystore serta password-nya pernah disimpan di repo publik. Kunci signing harus dianggap terekspos; orang lain bisa menandatangani APK yang tampak sebagai pembaruan resmi. Memakai kunci lama menjaga kompatibilitas pemasangan, tetapi bukan pilihan signing yang aman untuk jangka panjang. Rotasi ke kunci privat baru akan memerlukan pengguna memasang ulang sekali.

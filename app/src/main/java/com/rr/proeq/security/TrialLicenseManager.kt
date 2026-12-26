@@ -271,18 +271,21 @@ class TrialLicenseManager private constructor(context: Context) {
     }
 
     fun normalizeActivationKey(raw: String): String {
-        val cleaned = raw.uppercase()
+        val normalized = raw.uppercase()
             .replace('O', '0')
             .replace('I', '1')
             .replace('L', '1')
-            .filter { it in CROCKFORD_ALPHABET }
 
-        val body = if (cleaned.startsWith("PR0") && cleaned.length >= 19) {
-            cleaned.substring(3, 19)
-        } else if (cleaned.length >= 16) {
-            cleaned.takeLast(16)
-        } else {
-            return raw.uppercase().trim()
+        // The admin tool copies a full WhatsApp reply, not only the key.
+        // Extract the formatted PRO token so trailing message text cannot corrupt it.
+        val token = Regex(
+            """(?<![A-Z0-9])PR[O0][\s-]*((?:[0-9A-HJKMNP-TV-Z]{4}[\s-]*){4})(?![0-9A-Z])"""
+        ).find(normalized)?.groupValues?.get(1)
+        val cleaned = (token ?: normalized).filter { it in CROCKFORD_ALPHABET }
+        val body = when {
+            token != null && cleaned.length == 16 -> cleaned
+            token == null && cleaned.length == 16 -> cleaned
+            else -> return raw.uppercase().trim()
         }
 
         return "PRO-${body.substring(0, 4)}-${body.substring(4, 8)}-${body.substring(8, 12)}-${body.substring(12, 16)}"

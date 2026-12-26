@@ -6,7 +6,6 @@ Set-Location $repoRoot
 $removePaths = @(
     'vst3',
     '.github/workflows/build-vst3.yml',
-    'keystores',
     'app/src/main/java/com/rr/proeq/modules/ProModulesTabHost.kt'
 )
 
