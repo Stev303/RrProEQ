@@ -26,9 +26,9 @@ object AiMusicAssistantEngine {
         val high = average(spectrum, 21, 30)
         val summary = when {
             spectrum.isEmpty() -> "Menunggu data spektrum dari audio yang sedang diputar."
-            low > mid + 5f -> "Energi bass terukur lebih dominan daripada mid."
-            high > mid + 5f -> "Energi treble terukur lebih dominan daripada mid."
-            mid > low + 5f && mid > high + 5f -> "Energi mid terukur cukup dominan."
+            low > mid + 0.08f -> "Energi bass terukur lebih dominan daripada mid."
+            high > mid + 0.08f -> "Energi treble terukur lebih dominan daripada mid."
+            mid > low + 0.08f && mid > high + 0.08f -> "Energi mid terukur cukup dominan."
             else -> "Spektrum aktif relatif seimbang pada low, mid, dan high."
         }
 
@@ -64,7 +64,7 @@ object AiMusicAssistantEngine {
             }
             text.containsAny("balance", "seimbang", "otomatis", "auto", "analisis", "koreksi") -> {
                 val spread = max(max(low, mid), high) - minOf(low, mid, high)
-                val correction = (spread * 0.12f).coerceIn(0.5f, 2.5f)
+                val correction = (spread * 10f).coerceIn(0.5f, 2.5f)
                 when {
                     low > mid && low > high -> { add(2..7, -correction); add(17..20, correction * 0.55f) }
                     high > low && high > mid -> { add(23..29, -correction); add(16..20, correction * 0.55f) }
@@ -77,7 +77,7 @@ object AiMusicAssistantEngine {
                 reply = "Kompresor saya aktifkan dengan rasio sedang untuk merapikan dinamika."
             }
             else -> {
-                val correction = (max(max(low, mid), high) - minOf(low, mid, high)).coerceIn(0f, 10f) * 0.12f
+                val correction = (max(max(low, mid), high) - minOf(low, mid, high)).coerceIn(0f, 1f) * 10f
                 add(2..7, if (low > high) -correction else correction)
                 add(23..29, if (high > low) -correction else correction)
                 reply = "Perintah belum spesifik, jadi saya membuat koreksi spektrum ringan. Coba: bass lebih tegas, vokal lebih jelas, lebih hangat, atau seimbangkan."
