@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +83,7 @@ fun PresetManagerSheet(
     onImportPresetJson: () -> Unit
 ) {
     val palette = LocalRrPalette.current
+    val uriHandler = LocalUriHandler.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("ALL") }
@@ -196,6 +198,17 @@ fun PresetManagerSheet(
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Impor preset dari clipboard", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            OutlinedButton(
+                onClick = { uriHandler.openUri("https://github.com/Stev303/RrProEQ/issues?q=is%3Aissue+label%3Acommunity-preset") },
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                border = BorderStroke(1.dp, palette.accentSecondary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accentSecondary)
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Marketplace preset komunitas", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
 
             val tabs = listOf(
