@@ -43,9 +43,9 @@ jobs:
         run: |
           STORE_CONFIG="signing-source/app/build.gradle.kts"
           KEYSTORE="$GITHUB_WORKSPACE/signing-source/keystores/rrproeq-debug.keystore"
-          STORE_PASSWORD="$(sed -n 's/^[[:space:]]*storePassword = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
-          KEY_ALIAS="$(sed -n 's/^[[:space:]]*keyAlias = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
-          KEY_PASSWORD="$(sed -n 's/^[[:space:]]*keyPassword = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
+          STORE_PASSWORD="$(sed -n 's/^[[:space:]]*storePassword = "\([^"]*\)"/\1/p' "$STORE_CONFIG" | head -n 1)"
+          KEY_ALIAS="$(sed -n 's/^[[:space:]]*keyAlias = "\([^"]*\)"/\1/p' "$STORE_CONFIG" | head -n 1)"
+          KEY_PASSWORD="$(sed -n 's/^[[:space:]]*keyPassword = "\([^"]*\)"/\1/p' "$STORE_CONFIG" | head -n 1)"
           test -s "$KEYSTORE"
           test -n "$STORE_PASSWORD"
           test -n "$KEY_ALIAS"
