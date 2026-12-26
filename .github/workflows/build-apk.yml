@@ -13,6 +13,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -29,16 +34,36 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
+      - name: Test and build Debug APK
         run: gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
 
-      - name: Prepare Release APK File
-        run: cp app/build/outputs/apk/debug/app-debug.apk Rr-Pro-EQ.apk
-
-      - name: Upload Rr Pro EQ Debug APK Artifact
+      - name: Upload CI Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Rr-Pro-EQ-Debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Decode permanent Android signing keystore
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        run: gradle assembleRelease --no-daemon --stacktrace
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
+
+      - name: Prepare Release APK File
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        run: cp app/build/outputs/apk/release/app-release.apk Rr-Pro-EQ.apk
+
+      - name: Upload Signed Release APK Artifact
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rr-Pro-EQ-Signed-Release-APK
           path: Rr-Pro-EQ.apk
 
       - name: Sync version.json with app/build.gradle.kts
@@ -64,14 +89,14 @@ jobs:
           fi
 
       - name: Publish Public GitHub Release for Website Download
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v2.5.1-${{ github.run_number }}
           name: Rr Pro EQ v2.5.1 (Android 7.0+ Universal)
           body: |
-            Rilis otomatis **Rr Pro EQ v2.5.1 (Android 7.0 - Android 15+)** (31-Band ISO Parametric EQ, Studio Dynamics Compressor & Auto 360° 3D Audio Rotation).
-            - Unduh langsung file `Rr-Pro-EQ.apk` di bawah ini atau melalui website resmi GitHub Pages.
+            Rilis otomatis **Rr Pro EQ v2.5.1 (Android 7.0 - Android 15+)**.
+            APK ditandatangani dengan keystore permanen yang dikonfigurasi di repository secrets.
           files: Rr-Pro-EQ.apk
           prerelease: false
           make_latest: true
