@@ -13,11 +13,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -34,40 +29,56 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Test and build Debug APK
-        run: gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
+      - name: Recover existing stable signing key
+        uses: actions/checkout@v4
+        with:
+          ref: 52360c90954d4f8ae6e30ad0a4ccc4473a6def38
+          path: signing-source
+          sparse-checkout: |
+            app/build.gradle.kts
+            keystores/rrproeq-debug.keystore
 
-      - name: Upload CI Debug APK
+      - name: Configure stable signing identity
+        shell: bash
+        run: |
+          STORE_CONFIG="signing-source/app/build.gradle.kts"
+          KEYSTORE="$GITHUB_WORKSPACE/signing-source/keystores/rrproeq-debug.keystore"
+          STORE_PASSWORD="$(sed -n 's/^[[:space:]]*storePassword = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
+          KEY_ALIAS="$(sed -n 's/^[[:space:]]*keyAlias = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
+          KEY_PASSWORD="$(sed -n 's/^[[:space:]]*keyPassword = "\\([^"]*\\)"/\\1/p' "$STORE_CONFIG" | head -n 1)"
+          test -s "$KEYSTORE"
+          test -n "$STORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE"
+            echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Test and build stable-signed APKs
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon --stacktrace
+
+      - name: Upload stable-signed Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rr-Pro-EQ-Debug-APK
+          name: Rr-Pro-EQ-Stable-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Decode permanent Android signing keystore
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_ENV"
-
-      - name: Build signed Release APK
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
-        run: gradle assembleRelease --no-daemon --stacktrace
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
-
       - name: Prepare Release APK File
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         run: cp app/build/outputs/apk/release/app-release.apk Rr-Pro-EQ.apk
 
       - name: Upload Signed Release APK Artifact
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: actions/upload-artifact@v4
         with:
           name: Rr-Pro-EQ-Signed-Release-APK
           path: Rr-Pro-EQ.apk
 
       - name: Sync version.json with app/build.gradle.kts
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         run: |
           VC=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')
           VN=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
@@ -89,14 +100,13 @@ jobs:
           fi
 
       - name: Publish Public GitHub Release for Website Download
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2.5.1-${{ github.run_number }}
-          name: Rr Pro EQ v2.5.1 (Android 7.0+ Universal)
+          tag_name: android-v2.5.2-${{ github.run_number }}
+          name: Rr Pro EQ v2.5.2 (Android 7.0+ Universal)
           body: |
-            Rilis otomatis **Rr Pro EQ v2.5.1 (Android 7.0 - Android 15+)**.
-            APK ditandatangani dengan keystore permanen yang dikonfigurasi di repository secrets.
+            Rilis **Rr Pro EQ v2.5.2** memakai signing identitas stabil agar pembaruan dapat dipasang di atas instalasi yang sudah ada.
           files: Rr-Pro-EQ.apk
           prerelease: false
           make_latest: true
