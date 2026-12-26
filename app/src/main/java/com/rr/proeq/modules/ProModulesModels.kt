@@ -92,6 +92,16 @@ data class DeEsserConfig(
     val width: DeEsserWidth = DeEsserWidth.NARROW
 )
 
+data class MultibandCompressorConfig(
+    val enabled: Boolean = false,
+    val lowThresholdDb: Float = -18f,
+    val lowRatio: Float = 2.5f,
+    val midThresholdDb: Float = -18f,
+    val midRatio: Float = 2.0f,
+    val highThresholdDb: Float = -16f,
+    val highRatio: Float = 2.0f
+)
+
 data class FrequencyMaskingConfig(
     val enabled: Boolean = true,
     val sensitivity: Float = 55f,  // 10..100 %
@@ -144,6 +154,7 @@ data class ProModulesState(
     val harmonicGenerator: HarmonicGeneratorConfig = HarmonicGeneratorConfig(),
     val punchControl: PunchControlConfig = PunchControlConfig(),
     val deEsser: DeEsserConfig = DeEsserConfig(),
+    val multibandCompressor: MultibandCompressorConfig = MultibandCompressorConfig(),
     val maskingConfig: FrequencyMaskingConfig = FrequencyMaskingConfig(),
     val detectedConflicts: List<MaskingConflict> = emptyList(),
     val appliedMaskingOffsetsDb: Map<Float, Float> = emptyMap(),
@@ -191,6 +202,15 @@ data class ProModulesState(
                 put("amount", deEsser.amount.toDouble())
                 put("frequency_hz", deEsser.frequencyHz.toDouble())
                 put("width", deEsser.width.key)
+            })
+            put("multiband_compressor", JSONObject().apply {
+                put("enabled", multibandCompressor.enabled)
+                put("low_threshold_db", multibandCompressor.lowThresholdDb.toDouble())
+                put("low_ratio", multibandCompressor.lowRatio.toDouble())
+                put("mid_threshold_db", multibandCompressor.midThresholdDb.toDouble())
+                put("mid_ratio", multibandCompressor.midRatio.toDouble())
+                put("high_threshold_db", multibandCompressor.highThresholdDb.toDouble())
+                put("high_ratio", multibandCompressor.highRatio.toDouble())
             })
             put("frequency_masking_assistant", JSONObject().apply {
                 put("enabled", maskingConfig.enabled)
@@ -264,6 +284,7 @@ data class ProModulesState(
                 else -> fallback.deEsser.amount
             }.coerceIn(0f, 100f)
 
+            val mbcObj = src.optJSONObject("multiband_compressor")
             val maskObj = src.optJSONObject("frequency_masking_assistant")
                 ?: src.optJSONObject("masking_assistant")
             val maskEnabled = when {
@@ -315,6 +336,15 @@ data class ProModulesState(
                     amount = deAmt,
                     frequencyHz = finite(deObj?.optDouble("frequency_hz", fallback.deEsser.frequencyHz.toDouble()) ?: fallback.deEsser.frequencyHz.toDouble(), 6300.0).toFloat().coerceIn(4000f, 9000f),
                     width = DeEsserWidth.fromKey(deObj?.optString("width", fallback.deEsser.width.key))
+                ),
+                multibandCompressor = MultibandCompressorConfig(
+                    enabled = mbcObj?.optBoolean("enabled", fallback.multibandCompressor.enabled) ?: fallback.multibandCompressor.enabled,
+                    lowThresholdDb = finite(mbcObj?.optDouble("low_threshold_db", fallback.multibandCompressor.lowThresholdDb.toDouble()) ?: fallback.multibandCompressor.lowThresholdDb.toDouble(), -18.0).toFloat().coerceIn(-40f, 0f),
+                    lowRatio = finite(mbcObj?.optDouble("low_ratio", fallback.multibandCompressor.lowRatio.toDouble()) ?: fallback.multibandCompressor.lowRatio.toDouble(), 2.5).toFloat().coerceIn(1f, 12f),
+                    midThresholdDb = finite(mbcObj?.optDouble("mid_threshold_db", fallback.multibandCompressor.midThresholdDb.toDouble()) ?: fallback.multibandCompressor.midThresholdDb.toDouble(), -18.0).toFloat().coerceIn(-40f, 0f),
+                    midRatio = finite(mbcObj?.optDouble("mid_ratio", fallback.multibandCompressor.midRatio.toDouble()) ?: fallback.multibandCompressor.midRatio.toDouble(), 2.0).toFloat().coerceIn(1f, 12f),
+                    highThresholdDb = finite(mbcObj?.optDouble("high_threshold_db", fallback.multibandCompressor.highThresholdDb.toDouble()) ?: fallback.multibandCompressor.highThresholdDb.toDouble(), -16.0).toFloat().coerceIn(-40f, 0f),
+                    highRatio = finite(mbcObj?.optDouble("high_ratio", fallback.multibandCompressor.highRatio.toDouble()) ?: fallback.multibandCompressor.highRatio.toDouble(), 2.0).toFloat().coerceIn(1f, 12f)
                 ),
                 maskingConfig = FrequencyMaskingConfig(
                     enabled = maskEnabled,
