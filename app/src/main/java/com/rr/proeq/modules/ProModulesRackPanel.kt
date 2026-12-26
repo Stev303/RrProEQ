@@ -64,6 +64,7 @@ fun ProModulesRackPanel(
     var expandPunch by remember { mutableStateOf(false) }
     var expandDeEsser by remember { mutableStateOf(false) }
     var expandMasking by remember { mutableStateOf(true) }
+    var expandMultiband by remember { mutableStateOf(false) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -328,6 +329,43 @@ fun ProModulesRackPanel(
                     accent = LocalRrPalette.current.accentSecondary,
                     onValueChange = { viewModel.setDeEsserFrequencyHz(it, adapter) }
                 )
+            }
+
+            // THREE-BAND MUSIC COMPRESSOR
+            ModuleCard(
+                title = "MULTI-BAND MUSIC COMPRESSOR",
+                badgeText = if (state.multibandCompressor.enabled) "3 BAND" else "BYPASS",
+                enabled = state.multibandCompressor.enabled && !state.bypassAll,
+                accent = LocalRrPalette.current.accentPrimary,
+                expanded = expandMultiband,
+                meterFraction = if (state.multibandCompressor.enabled) 0.35f else 0f,
+                onToggleEnabled = { viewModel.setMultibandCompressorEnabled(!state.multibandCompressor.enabled, adapter) },
+                onToggleExpand = { expandMultiband = !expandMultiband }
+            ) {
+                listOf(
+                    Triple("LOW", "low", state.multibandCompressor.lowThresholdDb to state.multibandCompressor.lowRatio),
+                    Triple("MID", "mid", state.multibandCompressor.midThresholdDb to state.multibandCompressor.midRatio),
+                    Triple("HIGH", "high", state.multibandCompressor.highThresholdDb to state.multibandCompressor.highRatio)
+                ).forEach { (title, band, values) ->
+                    Text(title, color = LocalRrPalette.current.accentSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    RackSliderRow(
+                        label = "Threshold",
+                        valueText = "${values.first.toInt()} dB",
+                        value = values.first,
+                        range = -40f..0f,
+                        accent = LocalRrPalette.current.accentSecondary,
+                        onValueChange = { viewModel.setMultibandBand(band, thresholdDb = it, adapter = adapter) }
+                    )
+                    RackSliderRow(
+                        label = "Ratio",
+                        valueText = String.format("%.1f:1", values.second),
+                        value = values.second,
+                        range = 1f..12f,
+                        accent = LocalRrPalette.current.accentPrimary,
+                        onValueChange = { viewModel.setMultibandBand(band, ratio = it, adapter = adapter) }
+                    )
+                }
+                Text("Low, mid, dan high mengontrol kompresi tiga pita audio sistem.", color = LocalRrPalette.current.textMuted, fontSize = 9.sp)
             }
 
             // 6) FREQUENCY MASKING ASSISTANT (100% analisis kurva lokal, tanpa mikrofon)
