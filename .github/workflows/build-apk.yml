@@ -67,7 +67,7 @@ jobs:
           path: Rr-Pro-EQ.apk
 
       - name: Sync version.json with app/build.gradle.kts
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
         run: |
           VC=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')
           VN=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
