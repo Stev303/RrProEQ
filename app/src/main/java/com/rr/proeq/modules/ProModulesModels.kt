@@ -329,12 +329,39 @@ data class ProModulesState(
     }
 }
 
-enum class ProModulesQuickPreset(val label: String) {
+enum class ProModulesQuickPreset(
+    val label: String,
+    private val bass: Float = 0f,
+    private val warmth: Float = 0f,
+    private val harmonic: Float = 0f,
+    private val punch: Float = 0f,
+    private val deEss: Float = 0f
+) {
     FLAT("Bypass / Flat"),
     VOCAL_CLEAN("Vocal Clean"),
     WARM_STUDIO("Warm Studio"),
     PUNCHY_BASS("Punchy Bass"),
-    BRIGHT_AIR("Bright Air");
+    BRIGHT_AIR("Bright Air"),
+    KICK_DRUM("Kick Drum", bass = 52f, punch = 62f, warmth = 14f),
+    BASS_INSTRUMENT("Bass", bass = 64f, punch = 42f, warmth = 22f),
+    SNARE_DRUM("Snare", punch = 68f, harmonic = 24f),
+    HI_HAT_CYMBAL("Hi-Hat & Cymbal", harmonic = 34f, deEss = 32f),
+    GUITAR("Gitar", warmth = 24f, harmonic = 25f, punch = 18f),
+    KEYBOARD_PIANO("Keyboard / Piano", warmth = 18f, harmonic = 20f, punch = 15f),
+    STRING_PAD("String / Pad", warmth = 30f, harmonic = 16f, punch = 12f),
+    OTHER_INSTRUMENT("Instrumen Lainnya", warmth = 15f, harmonic = 15f),
+    DANGDUT_KOPLO("Dangdut Koplo", bass = 42f, warmth = 20f, harmonic = 22f, punch = 58f, deEss = 18f),
+    DANGDUT_ORIGINAL("Dangdut Original", bass = 28f, warmth = 34f, harmonic = 20f, punch = 28f, deEss = 22f),
+    POP_INDONESIA("Pop Indonesia", bass = 20f, warmth = 22f, harmonic = 30f, punch = 28f, deEss = 28f),
+    ROCK("Rock", bass = 34f, warmth = 18f, harmonic = 28f, punch = 52f, deEss = 20f),
+    SLOW_ROCK("Slow Rock", bass = 26f, warmth = 38f, harmonic = 22f, punch = 28f, deEss = 20f),
+    REGGAE("Reggae", bass = 40f, warmth = 28f, harmonic = 18f, punch = 35f, deEss = 16f),
+    CAMPURSARI("Campursari", bass = 24f, warmth = 32f, harmonic = 22f, punch = 28f, deEss = 22f),
+    ACOUSTIC("Akustik", bass = 16f, warmth = 30f, harmonic = 22f, punch = 18f, deEss = 18f),
+    DJ_REMIX("DJ Remix", bass = 54f, warmth = 18f, harmonic = 38f, punch = 56f, deEss = 24f),
+    HOUSE_MUSIC("House Music", bass = 52f, warmth = 18f, harmonic = 30f, punch = 48f, deEss = 18f),
+    KARAOKE_PRO("Karaoke Profesional", bass = 14f, warmth = 20f, harmonic = 25f, punch = 18f, deEss = 42f),
+    LIVE_STREAM("Live Streaming BIGO / TikTok", bass = 12f, warmth = 18f, harmonic = 25f, punch = 16f, deEss = 38f);
 
     fun buildState(existingMasking: FrequencyMaskingConfig): ProModulesState = when (this) {
         FLAT -> ProModulesState(maskingConfig = existingMasking)
@@ -369,6 +396,14 @@ enum class ProModulesQuickPreset(val label: String) {
             punchControl = PunchControlConfig(enabled = true, amount = 34f, attackMs = 12f, releaseMs = 85f, mode = PunchMode.TIGHT_PUNCH),
             deEsser = DeEsserConfig(enabled = true, amount = 48f, frequencyHz = 6300f, width = DeEsserWidth.NARROW),
             maskingConfig = existingMasking.copy(enabled = true)
+        )
+        else -> ProModulesState(
+            bassEnhancement = BassEnhancementConfig(enabled = bass > 0f, amount = bass, focusHz = if (this == KICK_DRUM) 72f else 58f),
+            analogWarmth = AnalogWarmthConfig(enabled = warmth > 0f, amount = warmth, character = WarmthCharacter.TAPE),
+            harmonicGenerator = HarmonicGeneratorConfig(enabled = harmonic > 0f, amount = harmonic, focusHz = 3600f, oddEvenMix = 30f),
+            punchControl = PunchControlConfig(enabled = punch > 0f, amount = punch, mode = PunchMode.DRUM_SNAP),
+            deEsser = DeEsserConfig(enabled = deEss > 0f, amount = deEss, frequencyHz = 6400f),
+            maskingConfig = existingMasking.copy(enabled = true, protectVocals = this == KARAOKE_PRO || this == LIVE_STREAM)
         )
     }
 }
