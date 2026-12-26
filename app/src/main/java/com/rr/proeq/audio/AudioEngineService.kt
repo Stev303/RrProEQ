@@ -59,6 +59,9 @@ data class AudioEngineUiState(
     val currentPanBalance: Float = 0f,
     val spectrumMagnitudes: List<Float> = List(31) { 0f },
     val outputLevel: Float = 0f,
+    val peakDbfs: Float = -100f,
+    val rmsDbfs: Float = -100f,
+    val spectralCentroidHz: Float = 0f,
     val estimatedGainReductionDb: Float = 0f,
     val trialState: TrialLicenseUiState = TrialLicenseUiState()
 )
@@ -109,14 +112,17 @@ class AudioEngineService : Service(), ProModulesDspAdapter {
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
 
-        spectrumManager = SpectrumAnalyzerManager { bands31, level ->
+        spectrumManager = SpectrumAnalyzerManager { frame ->
             val currentState = _uiState.value
             val effectiveActive = currentState.isPoweredOn && currentState.trialState.hasFullAccess
-            val grDb = computeEstimatedGainReduction(level, currentState.compressor, effectiveActive)
+            val grDb = computeEstimatedGainReduction(frame.outputLevel, currentState.compressor, effectiveActive)
             _uiState.update {
                 it.copy(
-                    spectrumMagnitudes = if (effectiveActive) bands31.toList() else List(31) { 0f },
-                    outputLevel = if (effectiveActive) level else 0f,
+                    spectrumMagnitudes = if (effectiveActive) frame.bands31.toList() else List(31) { 0f },
+                    outputLevel = if (effectiveActive) frame.outputLevel else 0f,
+                    peakDbfs = if (effectiveActive) frame.peakDbfs else -100f,
+                    rmsDbfs = if (effectiveActive) frame.rmsDbfs else -100f,
+                    spectralCentroidHz = if (effectiveActive) frame.spectralCentroidHz else 0f,
                     estimatedGainReductionDb = grDb
                 )
             }
