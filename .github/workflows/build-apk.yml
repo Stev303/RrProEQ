@@ -3,6 +3,8 @@ name: Build & Publish Rr Pro EQ APK
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - version.json
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -17,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -28,6 +32,30 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Verify update version for app changes
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            echo "Pull request compile check; release version is validated on main push."
+            exit 0
+          fi
+          APP_CHANGES="$(git diff --name-only HEAD^ HEAD -- app/)"
+          if [ -z "$APP_CHANGES" ]; then
+            echo "No app source changed; version bump is not required."
+            exit 0
+          fi
+          APP_CODE="$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')"
+          PUBLISHED_CODE="$(grep -oE '"versionCode"\\s*:\\s*[0-9]+' version.json | awk -F: '{gsub(/[[:space:]]/, "", $2); print $2}')"
+          if [ -z "$APP_CODE" ] || [ -z "$PUBLISHED_CODE" ]; then
+            echo "::error::Could not read app or published versionCode."
+            exit 1
+          fi
+          if [ "$APP_CODE" -le "$PUBLISHED_CODE" ]; then
+            echo "::error::Increase versionCode in app/build.gradle.kts above version.json ($PUBLISHED_CODE) so installed users receive the update."
+            exit 1
+          fi
+          echo "Update check verified: app versionCode $APP_CODE is higher than published versionCode $PUBLISHED_CODE."
 
       - name: Recover existing stable signing key
         uses: actions/checkout@v4
@@ -68,7 +96,10 @@ jobs:
 
       - name: Prepare Release APK File
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-        run: cp app/build/outputs/apk/release/app-release.apk Rr-Pro-EQ.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Rr-Pro-EQ.apk
+          VN=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          echo "APP_VERSION_NAME=$VN" >> "$GITHUB_ENV"
 
       - name: Upload Signed Release APK Artifact
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
@@ -103,10 +134,10 @@ jobs:
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2.5.4-${{ github.run_number }}
-          name: Rr Pro EQ v2.5.4 (Android 7.0+ Universal)
+          tag_name: android-v${{ env.APP_VERSION_NAME }}-${{ github.run_number }}
+          name: Rr Pro EQ v${{ env.APP_VERSION_NAME }} (Android 7.0+ Universal)
           body: |
-            Rilis **Rr Pro EQ v2.5.4** memakai signing identitas stabil agar pembaruan dapat dipasang di atas instalasi yang sudah ada.
+            Rilis **Rr Pro EQ v${{ env.APP_VERSION_NAME }}** memakai signing identitas stabil agar pembaruan dapat dipasang di atas instalasi yang sudah ada.
           files: Rr-Pro-EQ.apk
           prerelease: false
           make_latest: true
