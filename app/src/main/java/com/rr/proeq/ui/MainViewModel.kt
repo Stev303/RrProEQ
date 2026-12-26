@@ -30,6 +30,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PresetRepository.getInstance(application)
     private val licenseManager = TrialLicenseManager.getInstance(application)
+    private var assistantUndoPreset: RrProEqPreset? = null
 
     val proModulesViewModel = ProModulesViewModel()
 
@@ -130,6 +131,64 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val updated = repository.overwritePreset(toUpdate)
             AudioEngineService.getInstance()?.markPresetSaved(updated)
             showToast("Preset '${updated.name}' diperbarui")
+        }
+    }
+
+    private fun assistantSnapshot(): RrProEqPreset {
+        val current = engineUiState.value
+        return RrProEqPreset(
+            id = current.activePresetId,
+            name = current.activePresetName,
+            category = current.activePresetCategory,
+            bands = current.bands,
+            compressor = current.compressor,
+            knobs = current.knobs,
+            rotation360 = current.rotation360,
+            proModulesJson = proModulesViewModel.exportJson()
+        )
+    }
+
+    private fun applyAssistantPresetState(preset: RrProEqPreset) {
+        AudioEngineService.getInstance()?.applyPreset(preset)
+        proModulesViewModel.restoreJson(preset.proModulesJson ?: com.rr.proeq.modules.ProModulesState().toJson())
+        AudioEngineService.getInstance()?.let { proModulesViewModel.syncWithAdapter(it) }
+    }
+
+    fun previewAssistantPreset(preset: RrProEqPreset) {
+        if (assistantUndoPreset == null) assistantUndoPreset = assistantSnapshot()
+        applyAssistantPresetState(preset)
+        showToast("Preview AI aktif — gunakan Undo semua untuk memulihkan")
+    }
+
+    fun applyAssistantPreset(preset: RrProEqPreset) {
+        if (assistantUndoPreset == null) assistantUndoPreset = assistantSnapshot()
+        applyAssistantPresetState(preset)
+        showToast("Koreksi AI diterapkan. Undo semua masih tersedia.")
+    }
+
+    fun undoAssistantChanges() {
+        val before = assistantUndoPreset ?: run {
+            showToast("Belum ada perubahan assistant untuk di-undo")
+            return
+        }
+        applyAssistantPresetState(before)
+        assistantUndoPreset = null
+        showToast("Semua perubahan AI dikembalikan")
+    }
+
+    fun saveAssistantPreset(preset: RrProEqPreset) {
+        if (assistantUndoPreset == null) assistantUndoPreset = assistantSnapshot()
+        applyAssistantPresetState(preset)
+        val savedState = preset.copy(
+            id = 0L,
+            name = preset.name.ifBlank { "AI Music Assistant" },
+            category = PresetCategory.USER,
+            proModulesJson = proModulesViewModel.exportJson()
+        )
+        viewModelScope.launch {
+            val saved = repository.saveNewPreset(savedState)
+            AudioEngineService.getInstance()?.markPresetSaved(saved)
+            showToast("Preset AI '${saved.name}' tersimpan")
         }
     }
 
