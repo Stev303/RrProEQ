@@ -201,7 +201,7 @@ fun PresetManagerSheet(
             }
 
             OutlinedButton(
-                onClick = { uriHandler.openUri("https://github.com/Stev303/RrProEQ/issues?q=is%3Aissue+label%3Acommunity-preset") },
+                onClick = { uriHandler.openUri("https://github.com/Stev303/RrProEQ/issues?q=is%3Aissue+%22%5BPreset%5D%22") },
                 modifier = Modifier.fillMaxWidth().height(38.dp),
                 border = BorderStroke(1.dp, palette.accentSecondary),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accentSecondary)
