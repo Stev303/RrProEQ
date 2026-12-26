@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val assistantApiUrl = providers.gradleProperty("assistantApiUrl")
+    .orElse(providers.environmentVariable("AI_ASSISTANT_API_URL"))
+    .getOrElse("")
+
 android {
     val stableStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
     val stableStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
@@ -27,8 +31,10 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 24
-        versionName = "2.5.6"
+        versionCode = 25
+        versionName = "2.5.7"
+
+        buildConfigField("String", "AI_ASSISTANT_API_URL", "\\"${assistantApiUrl.replace("\\", "\\\\").replace("\\\"","\\\\\\\"")}\\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
