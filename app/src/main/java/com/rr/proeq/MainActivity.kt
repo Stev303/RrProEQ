@@ -757,6 +757,9 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             onOpenGeminiBridge = {
                 showAiMusicAssistant = false
                 showAiDialog = true
+            },
+            onPropose = { command, current, analysis ->
+                viewModel.proposeMusicAssistant(command, current, analysis)
             }
         )
     }
