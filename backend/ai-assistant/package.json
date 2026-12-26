@@ -1,0 +1,9 @@
+{
+  "name": "rr-pro-eq-ai-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@google/genai": "^1.30.0" }
+}
