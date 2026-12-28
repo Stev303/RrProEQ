@@ -747,6 +747,7 @@
 
       <nav class="nav-links">
         <a href="#tampilan-aplikasi">Tampilan Aplikasi</a>
+        <a href="#ai-music-assistant">AI Assistant</a>
         <a href="#fitur">Fitur</a>
         <a href="#panduan-preset">Cara Pakai Preset</a>
         <a href="#panduan-pro-dsp">Panduan PRO DSP</a>
@@ -987,8 +988,8 @@
 
           <div class="feature-card">
             <div class="feature-icon" style="background: rgba(46, 229, 157, 0.16); color: var(--emerald);">AI</div>
-            <h3>Gemini AI Preset Bridge &amp; SQLite</h3>
-            <p>Buat preset otomatis menggunakan Gemini AI lewat format JSON, serta simpan, timpa, gandakan, ubah nama, dan kelola seluruh preset Anda di database lokal perangkat.</p>
+            <h3>AI Music Assistant &amp; Preset</h3>
+            <p>Perintah teks atau suara dipadukan dengan pengukuran spektrum, peak, RMS, dan centroid untuk menyiapkan perubahan DSP. Preview, terapkan, undo, dan simpan hasil sebagai preset lokal.</p>
           </div>
 
           <div class="feature-card">
@@ -1339,6 +1340,40 @@ WAJIB keluarkan HANYA JSON valid tanpa penjelasan tambahan dengan struktur:
       </div>
     </section>
 
+
+    <section id="ai-music-assistant" style="background: radial-gradient(circle at 12% 18%, rgba(168,85,247,.09), transparent 42%);">
+      <div class="container">
+        <div class="section-header">
+          <h2>Cara Menggunakan AI Music Assistant</h2>
+          <p>Assistant membaca perintah teks atau suara bersama pengukuran audio aktif, lalu menyiapkan perubahan DSP untuk ditinjau sebelum diterapkan.</p>
+        </div>
+        <div class="assistant-steps">
+          <article class="assistant-step">
+            <div class="step-num">1</div>
+            <h3>Putar audio dan buka Assistant</h3>
+            <p>Putar musik dari sesi audio yang didukung Android. Ketuk ikon ✨ di aplikasi, lalu lihat status spektrum, peak, RMS, dan centroid yang terukur.</p>
+          </article>
+          <article class="assistant-step">
+            <div class="step-num">2</div>
+            <h3>Tulis atau ucapkan tujuan</h3>
+            <p>Jelaskan semua yang ingin diperbaiki dalam satu permintaan. Contoh: kurangi treble yang tajam, tetapi pertahankan vokal tetap jelas dan tambah sedikit bass.</p>
+          </article>
+          <article class="assistant-step">
+            <div class="step-num">3</div>
+            <h3>Preview, terapkan, atau batalkan</h3>
+            <p>Tinjau ringkasan usulan dan dengarkan Preview. Pilih Terapkan untuk mempertahankan, Undo semua untuk memulihkan kondisi awal, atau Simpan preset untuk dipakai lagi.</p>
+          </article>
+        </div>
+        <div class="assistant-sample">
+          <strong>Yang dianalisis:</strong> spektrum 31 band, peak dan RMS dalam dBFS, spectral centroid, serta parameter DSP saat ini. Assistant dapat menyarankan koreksi EQ, kompresor, bass enhancer, dan limiter; nilai dibatasi sebelum masuk ke DSP.
+          <br><strong>Contoh perintah:</strong> <code>“Bass kurang terasa, treble tajam, dan vokal jangan sampai tenggelam.”</code>
+        </div>
+        <div class="tip-banner">
+          <strong>Ketersediaan online:</strong> backend Gemini Cloud Run masih berupa source dan belum di-deploy. Sampai URL backend dikonfigurasi, aplikasi menggunakan fallback lokal berbasis pengukuran audio. Setelah online diaktifkan, aplikasi mengirim perintah serta data analisis agregat; sampel audio mentah tidak dikirim.
+        </div>
+      </div>
+    </section>
+
     <section id="cara-install">
       <div class="container">
         <div class="section-header">
@@ -1377,10 +1412,10 @@ WAJIB keluarkan HANYA JSON valid tanpa penjelasan tambahan dengan struktur:
 
         <div class="privacy-box">
           <h3>Komitmen Privasi Pengguna — Rr Pro EQ</h3>
-          <p>Aplikasi <strong>Rr Pro EQ</strong> (<code>com.rr.proeq</code>) dikembangkan untuk pemrosesan audio lokal secara real-time di perangkat Android pengguna.</p>
+          <p>Aplikasi <strong>Rr Pro EQ</strong> (<code>com.rr.proeq</code>) memproses audio dan mengukur spektrum secara lokal di perangkat Android. Fitur AI online hanya memakai data saat pengguna mengirim perintah Assistant dan URL backend sudah dikonfigurasi.</p>
           <ul>
-            <li><strong>Tidak Mengumpulkan Data Pribadi:</strong> Aplikasi tidak mengumpulkan, menyimpan, atau mengirimkan data pribadi, rekaman suara, maupun riwayat pemutaran musik ke server eksternal mana pun.</li>
-            <li><strong>Penggunaan Izin <code>RECORD_AUDIO</code> &amp; <code>MODIFY_AUDIO_SETTINGS</code>:</strong> Izin ini hanya digunakan secara lokal oleh API sistem Android (<code>DynamicsProcessing</code>, <code>Equalizer</code>, dan <code>Visualizer</code>) untuk memproses equalizer dan menampilkan grafik spektrum frekuensi secara langsung.</li>
+            <li><strong>Data untuk AI Assistant:</strong> Saat Assistant online digunakan, perintah yang dikirim pengguna, spektrum 31 band, peak, RMS, centroid, serta konfigurasi DSP aktif dikirim ke backend untuk membuat usulan parameter. Sampel audio mentah dan riwayat pemutaran tidak dikirim. Backend saat ini belum di-deploy; mode lokal tidak mengirim data analisis ke server.</li>
+            <li><strong>Penggunaan Izin <code>RECORD_AUDIO</code> &amp; <code>MODIFY_AUDIO_SETTINGS</code>:</strong> Izin ini dipakai oleh API sistem Android untuk pemrosesan DSP dan pengukuran spektrum lokal. Hanya nilai analisis agregat yang dapat dikirim ketika pengguna memakai AI online.</li>
             <li><strong>Penyimpanan Lokal (SQLite):</strong> Seluruh preset EQ dan pengaturan pengguna disimpan sepenuhnya di penyimpanan lokal perangkat Anda.</li>
           </ul>
           <p>Kontak Pengembang (WhatsApp): <a href="https://wa.me/6285113151791?text=Halo%20Admin%20Rr%20Pro%20EQ%2C%20saya%20ingin%20bertanya%20tentang%20aplikasi%20Rr%20Pro%20EQ." target="_blank" rel="noopener" style="color: var(--emerald); font-weight: 700;">+62 851-1315-1791</a></p>
