@@ -55,7 +55,7 @@ fun DynamicsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 10.dp, vertical = 8.dp)
-            .prismaticMenuMotion(enabled = isPoweredOn, intensity = 0.24f),
+            .prismaticMenuMotion(intensity = 0.24f),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Compressor Module Card
