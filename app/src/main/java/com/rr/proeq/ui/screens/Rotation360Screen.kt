@@ -2,6 +2,7 @@ package com.rr.proeq.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.rr.proeq.model.Rotation360State
 import com.rr.proeq.model.RotationDirection
 import com.rr.proeq.ui.components.prismaticMenuMotion
+import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.components.StudioKnob
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
@@ -76,7 +78,8 @@ fun Rotation360Screen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(headerAccent)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -236,7 +239,8 @@ fun Rotation360Screen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(spatialAccent)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
