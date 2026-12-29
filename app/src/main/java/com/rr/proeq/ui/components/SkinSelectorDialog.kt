@@ -36,6 +36,7 @@ import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.SkinEngine
 import com.rr.proeq.ui.theme.UiSkinMode
+import com.rr.proeq.ui.components.studioRackChrome
 
 @Composable
 fun SkinSelectorDialog(
@@ -53,6 +54,7 @@ fun SkinSelectorDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+                .studioRackChrome(palette.accentPrimary, cornerRadius = 18.dp)
                 .prismaticMenuMotion(intensity = 0.34f)
         ) {
             Column(
@@ -92,6 +94,7 @@ fun SkinSelectorDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (selected) preview.accentPrimary.copy(alpha = 0.14f) else palette.card)
+                            .studioRackChrome(preview.accentPrimary, cornerRadius = 12.dp, subtle = true)
                             .border(
                                 width = if (selected) 1.5.dp else 1.dp,
                                 color = if (selected) preview.accentPrimary else palette.borderSubtle,
