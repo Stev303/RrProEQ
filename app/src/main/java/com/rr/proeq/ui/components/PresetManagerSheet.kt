@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Brush
 import com.rr.proeq.model.PresetCategory
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.theme.LocalRrPalette
@@ -287,9 +288,12 @@ fun PresetManagerSheet(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
-                                    if (isActive) palette.accentPrimary.copy(alpha = 0.12f)
-                                    else palette.card
+                                    Brush.verticalGradient(
+                                        if (isActive) listOf(palette.accentPrimary.copy(alpha = 0.2f), palette.card, palette.accentPrimary.copy(alpha = 0.1f))
+                                        else listOf(palette.card, palette.panel, palette.card)
+                                    )
                                 )
+                                .studioRackChrome(if (isActive) palette.accentPrimary else palette.accentSecondary, cornerRadius = 12.dp, subtle = true)
                                 .border(
                                     width = 1.dp,
                                     color = if (isActive) palette.accentPrimary else palette.borderSubtle,
