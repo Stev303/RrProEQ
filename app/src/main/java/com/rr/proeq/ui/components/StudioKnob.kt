@@ -89,8 +89,8 @@ fun StudioKnob(
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     val normalized = ((value - valueRange.start) / span).coerceIn(0f, 1f)
     val activeAccent = if (enabled) accentColor else palette.textMuted.copy(alpha = 0.55f)
-    val capTop = if (palette.isLight) Color(0xFFFFFFFF) else palette.card
-    val capBottom = if (palette.isLight) Color(0xFFDCE5EF) else palette.recessed
+    val capTop = if (palette.isLight) Color(0xFFFFFFFF) else Color(0xFFE1E5E9)
+    val capBottom = if (palette.isLight) Color(0xFFDCE5EF) else Color(0xFF5A626B)
 
     Column(
         modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),
@@ -176,6 +176,15 @@ fun StudioKnob(
                 )
 
                 val capRadius = (arcDiameter / 2f) - 6.dp.toPx()
+                drawCircle(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color(0xFF303740), Color(0xFFD5DAE0), Color(0xFF68717B), Color(0xFF252B32)),
+                        start = Offset(center.x - capRadius, center.y - capRadius),
+                        end = Offset(center.x + capRadius, center.y + capRadius)
+                    ),
+                    radius = capRadius + 5.dp.toPx(),
+                    center = center
+                )
                 drawCircle(
                     brush = Brush.verticalGradient(colors = listOf(capTop, capBottom)),
                     radius = capRadius,
