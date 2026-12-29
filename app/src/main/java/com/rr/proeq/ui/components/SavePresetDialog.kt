@@ -29,6 +29,7 @@ import com.rr.proeq.model.PresetCategory
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.rrTextFieldColors
+import com.rr.proeq.ui.components.studioRackChrome
 
 @Composable
 fun SavePresetDialog(
@@ -59,7 +60,7 @@ fun SavePresetDialog(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f),
+                modifier = Modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f).studioRackChrome(palette.accentSecondary, cornerRadius = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
