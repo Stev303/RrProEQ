@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.rr.proeq.model.PresetCategory
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.theme.LocalRrPalette
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.rrTextFieldColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,7 +121,8 @@ fun PresetManagerSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 24.dp)
+                .prismaticMenuMotion(intensity = 0.34f),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
