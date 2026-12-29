@@ -63,6 +63,7 @@ import com.rr.proeq.model.Iso31Bands
 import com.rr.proeq.ui.components.CompactStereoLevelMeter
 import com.rr.proeq.ui.components.EqCurveCanvas
 import com.rr.proeq.ui.components.PrecisionNumericDialog
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
 import java.util.Locale
@@ -110,7 +111,8 @@ fun EqScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .prismaticMenuMotion(enabled = isPoweredOn, intensity = 0.22f),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Spectrum & Interactive Response Curve Card
