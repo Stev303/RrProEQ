@@ -89,6 +89,7 @@ import com.rr.proeq.modules.ProModulesDspAdapter
 import com.rr.proeq.modules.ProModulesRackPanel
 import com.rr.proeq.ui.MainViewModel
 import com.rr.proeq.model.RrProEqPreset
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.components.AiMusicAssistantDialog
 import com.rr.proeq.ui.components.AiPresetDialog
 import com.rr.proeq.ui.components.AppUpdateDialog
@@ -680,6 +681,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                     )
                 )
                 .padding(innerPadding)
+                .prismaticMenuMotion(enabled = isDspActive, intensity = 0.16f)
         ) {
             AnimatedContent(
                 targetState = selectedTab,
@@ -841,6 +843,7 @@ private fun StudioNavItem(
             .fillMaxSize()
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) accent.copy(alpha = 0.16f) else Color.Transparent)
+            .prismaticMenuMotion(enabled = selected, intensity = 0.52f)
             .border(
                 width = 1.dp,
                 color = if (selected) accent.copy(alpha = 0.55f) else Color.Transparent,
