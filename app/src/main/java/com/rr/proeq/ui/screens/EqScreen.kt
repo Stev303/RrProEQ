@@ -112,7 +112,7 @@ fun EqScreen(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 10.dp, vertical = 6.dp)
-            .prismaticMenuMotion(enabled = isPoweredOn, intensity = 0.22f),
+            .prismaticMenuMotion(intensity = 0.22f),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Spectrum & Interactive Response Curve Card
