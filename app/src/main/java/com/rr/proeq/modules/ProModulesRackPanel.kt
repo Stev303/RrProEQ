@@ -68,7 +68,7 @@ fun ProModulesRackPanel(
     var expandMultiband by remember { mutableStateOf(false) }
 
     Surface(
-        modifier = modifier.fillMaxWidth().prismaticMenuMotion(enabled = !state.bypassAll, intensity = 0.3f),
+        modifier = modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f),
         shape = RoundedCornerShape(14.dp),
         color = LocalRrPalette.current.panel,
         border = BorderStroke(1.dp, LocalRrPalette.current.border)
