@@ -47,6 +47,7 @@ import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.TabularNumStyle
 import com.rr.proeq.ui.theme.rrTextFieldColors
+import com.rr.proeq.ui.components.studioRackChrome
 import java.util.Locale
 import kotlin.math.abs
 
@@ -100,7 +101,7 @@ fun AiPresetDialog(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).prismaticMenuMotion(intensity = 0.34f),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).prismaticMenuMotion(intensity = 0.34f).studioRackChrome(palette.accentPrimary, cornerRadius = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Step 1: Build Prompt
