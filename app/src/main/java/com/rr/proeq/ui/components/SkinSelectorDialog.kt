@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.rr.proeq.ui.theme.LocalRrPalette
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.SkinEngine
 import com.rr.proeq.ui.theme.UiSkinMode
 
@@ -52,6 +53,7 @@ fun SkinSelectorDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(1.dp, palette.border, RoundedCornerShape(18.dp))
+                .prismaticMenuMotion(intensity = 0.34f)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
