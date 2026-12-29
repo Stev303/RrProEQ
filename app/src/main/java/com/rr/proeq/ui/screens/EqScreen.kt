@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,7 @@ import com.rr.proeq.ui.components.CompactStereoLevelMeter
 import com.rr.proeq.ui.components.EqCurveCanvas
 import com.rr.proeq.ui.components.PrecisionNumericDialog
 import com.rr.proeq.ui.components.prismaticMenuMotion
+import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
 import java.util.Locale
@@ -120,7 +122,8 @@ fun EqScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(palette.accentPrimary)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -187,7 +190,8 @@ fun EqScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(palette.accentSecondary)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -421,7 +425,8 @@ fun EqScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(palette.accentTertiary)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(top = 8.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
