@@ -100,7 +100,7 @@ fun AiPresetDialog(
         },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).prismaticMenuMotion(intensity = 0.34f),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 // Step 1: Build Prompt
