@@ -67,6 +67,7 @@ import com.rr.proeq.security.TrialLicenseManager
 import com.rr.proeq.security.TrialLicenseUiState
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.components.prismaticMenuMotion
+import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.TabularNumStyle
 import com.rr.proeq.ui.theme.rrTextFieldColors
 import java.net.URLEncoder
@@ -100,7 +101,7 @@ fun ProActivationDialog(
     ) {
         Surface(
             color = palette.chassis,
-            modifier = Modifier.fillMaxSize().prismaticMenuMotion(intensity = 0.18f)
+            modifier = Modifier.fillMaxSize().prismaticMenuMotion(intensity = 0.18f).studioRackChrome(palette.accentSecondary, subtle = true)
         ) {
             Column(
                 modifier = Modifier
