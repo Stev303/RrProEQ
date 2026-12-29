@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rr.proeq.model.PresetCategory
 import com.rr.proeq.ui.theme.LocalRrPalette
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.rrTextFieldColors
 
 @Composable
@@ -57,7 +58,10 @@ fun SavePresetDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
                     text = "Menyimpan 31-Band EQ, Studio Compressor, Master Knobs, dan pengaturan 360° Audio ke perangkat Anda.",
                     fontSize = 12.sp,
