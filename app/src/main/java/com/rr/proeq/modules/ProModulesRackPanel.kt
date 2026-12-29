@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.LocalRrPalette
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -67,7 +68,7 @@ fun ProModulesRackPanel(
     var expandMultiband by remember { mutableStateOf(false) }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().prismaticMenuMotion(enabled = !state.bypassAll, intensity = 0.3f),
         shape = RoundedCornerShape(14.dp),
         color = LocalRrPalette.current.panel,
         border = BorderStroke(1.dp, LocalRrPalette.current.border)
