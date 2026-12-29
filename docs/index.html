@@ -692,6 +692,10 @@
     .gallery-tab { border:1px solid var(--border); background:var(--bg-panel); color:var(--text-sub); border-radius:999px; padding:9px 14px; font:inherit; font-size:.82rem; font-weight:750; cursor:pointer; transition:.16s ease; }
     .gallery-tab:hover { border-color:var(--cyan); color:var(--text-main); }
     .gallery-tab.active { color:#071014; background:var(--cyan); border-color:var(--cyan); }
+    @keyframes menu-spectrum-sweep { from { left:-30%; } to { left:110%; } }
+    .app-screen { position:relative; }
+    .app-screen::after { content:""; position:absolute; z-index:3; pointer-events:none; top:0; left:-30%; width:32%; height:2px; background:linear-gradient(90deg,transparent,#00d2ff,#a855f7,#ff4fc3,#ff8c24,#2ee59d,transparent); filter:drop-shadow(0 0 5px #a855f7); animation:menu-spectrum-sweep 4.8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .app-screen::after { animation:none; left:36%; } }
     .device-preview { width:min(100%, 440px); margin:0 auto; padding:12px; border-radius:30px; border:1px solid #3a424e; background:linear-gradient(145deg,#252a31,#101215 60%); box-shadow:0 24px 70px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.07); }
     .device-notch { width:82px; height:7px; margin:1px auto 10px; border-radius:9px; background:#070809; }
     .device-screen { min-height:590px; overflow:hidden; border:1px solid #292e37; border-radius:20px; background:#101215; padding:15px; }
