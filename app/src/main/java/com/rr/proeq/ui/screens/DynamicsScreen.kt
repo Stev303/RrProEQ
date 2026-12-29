@@ -1,6 +1,7 @@
 package com.rr.proeq.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,7 @@ import com.rr.proeq.model.MasterKnobsState
 import com.rr.proeq.ui.components.CompressorCurveAndMeter
 import com.rr.proeq.ui.components.StudioKnob
 import com.rr.proeq.ui.components.prismaticMenuMotion
+import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
 import java.util.Locale
@@ -63,7 +65,8 @@ fun DynamicsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(palette.accentSecondary)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -241,7 +244,8 @@ fun DynamicsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.panel)
+                .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
+                .studioRackChrome(palette.accentSpatial)
                 .border(1.dp, palette.border, RoundedCornerShape(14.dp))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
