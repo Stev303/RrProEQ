@@ -1,5 +1,10 @@
 package com.rr.proeq.ui.screens
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -77,6 +83,20 @@ fun EqScreen(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRrPalette.current
+    val statusMotion = rememberInfiniteTransition(label = "rtaStatusMotion")
+    val statusPulse by statusMotion.animateFloat(
+        initialValue = 0.58f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(720), repeatMode = RepeatMode.Reverse),
+        label = "rtaStatusPulse"
+    )
+    val statusHue by statusMotion.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(5200), repeatMode = RepeatMode.Restart),
+        label = "rtaStatusHue"
+    )
+    val activeStatusColor = Color.hsv((statusHue + 156f) % 360f, 0.78f, 1f)
     var selectedBandIndex by rememberSaveable { mutableIntStateOf(15) }
     val selectedBand = bands.getOrElse(selectedBandIndex) { bands.first() }
     val faderListState = rememberLazyListState()
@@ -114,18 +134,24 @@ fun EqScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    val statusColor = if (isPoweredOn) palette.accentTertiary else palette.textMuted
+                    val statusColor = if (isPoweredOn) activeStatusColor else palette.textMuted
                     Box(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
                             .background(statusColor)
+                            .graphicsLayer {
+                                val scale = if (isPoweredOn) 0.82f + statusPulse * 0.36f else 1f
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = if (isPoweredOn) 0.66f + statusPulse * 0.34f else 0.6f
+                            }
                     )
                     Text(
                         text = if (isPoweredOn) "RTA & EQ CURVE • ACTIVE" else "RTA & EQ CURVE • BYPASS",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (isPoweredOn) palette.textSecondary else palette.textMuted,
+                        color = if (isPoweredOn) activeStatusColor else palette.textMuted,
                         letterSpacing = 0.6.sp
                     )
                 }
