@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rr.proeq.model.Rotation360State
 import com.rr.proeq.model.RotationDirection
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.components.StudioKnob
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
@@ -66,7 +67,8 @@ fun Rotation360Screen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .prismaticMenuMotion(enabled = isActive, intensity = 0.28f),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Main Radar & Switch Card
