@@ -160,7 +160,7 @@ fun DynamicsScreen(
                     unitLabel = "dB",
                     valueFormatter = { String.format(Locale.US, "%.1f dB", it) },
                     onValueChange = { onUpdateCompressor(compressor.copy(thresholdDb = it)) },
-                    accentColor = palette.accentSecondary,
+                    accentColor = palette.accentSpatial,
                     knobSize = 70.dp,
                     enabled = compressor.enabled,
                     modifier = Modifier.weight(1f)
@@ -173,7 +173,7 @@ fun DynamicsScreen(
                     unitLabel = ":1",
                     valueFormatter = { String.format(Locale.US, "%.1f : 1", it) },
                     onValueChange = { onUpdateCompressor(compressor.copy(ratio = it)) },
-                    accentColor = palette.accentSecondary,
+                    accentColor = palette.accentTertiary,
                     knobSize = 70.dp,
                     enabled = compressor.enabled,
                     modifier = Modifier.weight(1f)
@@ -205,7 +205,7 @@ fun DynamicsScreen(
                     unitLabel = "ms",
                     valueFormatter = { String.format(Locale.US, "%.1f ms", it) },
                     onValueChange = { onUpdateCompressor(compressor.copy(attackMs = it)) },
-                    accentColor = palette.accentPrimary,
+                    accentColor = palette.accentSpatial,
                     knobSize = 70.dp,
                     enabled = compressor.enabled,
                     modifier = Modifier.weight(1f)
@@ -218,7 +218,7 @@ fun DynamicsScreen(
                     unitLabel = "ms",
                     valueFormatter = { String.format(Locale.US, "%.0f ms", it) },
                     onValueChange = { onUpdateCompressor(compressor.copy(releaseMs = it)) },
-                    accentColor = palette.accentPrimary,
+                    accentColor = palette.accentSecondary,
                     knobSize = 70.dp,
                     enabled = compressor.enabled,
                     modifier = Modifier.weight(1f)
