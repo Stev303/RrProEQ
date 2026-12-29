@@ -167,7 +167,13 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
 
     LaunchedEffect(Unit) {
         when (val res = UpdateManager.checkForUpdate()) {
-            is UpdateCheckResult.UpdateAvailable -> availableUpdate = res.release
+            is UpdateCheckResult.UpdateAvailable -> {
+                val prefs = context.getSharedPreferences("rr_pro_eq_update_state", android.content.Context.MODE_PRIVATE)
+                val dismissedVersionCode = prefs.getInt("dismissed_version_code", 0)
+                if (res.release.versionCode > dismissedVersionCode) {
+                    availableUpdate = res.release
+                }
+            }
             else -> Unit
         }
     }
@@ -791,7 +797,13 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     availableUpdate?.let { rel ->
         AppUpdateDialog(
             release = rel,
-            onDismiss = { availableUpdate = null }
+            onDismiss = {
+                context.getSharedPreferences("rr_pro_eq_update_state", android.content.Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt("dismissed_version_code", rel.versionCode)
+                    .apply()
+                availableUpdate = null
+            }
         )
     }
 
