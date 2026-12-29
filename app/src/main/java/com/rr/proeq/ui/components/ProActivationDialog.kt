@@ -100,7 +100,7 @@ fun ProActivationDialog(
     ) {
         Surface(
             color = palette.chassis,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().prismaticMenuMotion(intensity = 0.18f)
         ) {
             Column(
                 modifier = Modifier
