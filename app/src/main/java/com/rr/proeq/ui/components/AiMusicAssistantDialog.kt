@@ -54,6 +54,7 @@ import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.rrTextFieldColors
+import com.rr.proeq.ui.components.studioRackChrome
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -129,7 +130,7 @@ fun AiMusicAssistantDialog(
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).prismaticMenuMotion(intensity = 0.36f),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()).prismaticMenuMotion(intensity = 0.36f).studioRackChrome(palette.accentPrimary, cornerRadius = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text(
