@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.preset.GeminiPresetParser
 import com.rr.proeq.ui.theme.LocalRrPalette
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.TabularNumStyle
 import com.rr.proeq.ui.theme.rrTextFieldColors
 import java.util.Locale
