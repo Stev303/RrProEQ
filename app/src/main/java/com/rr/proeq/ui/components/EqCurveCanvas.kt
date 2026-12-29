@@ -8,6 +8,12 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -76,6 +83,33 @@ fun EqCurveCanvas(
     }
 
     val curveColor = if (isPoweredOn) palette.accentPrimary else palette.textMuted.copy(alpha = 0.5f)
+    val motion = rememberInfiniteTransition(label = "rtaNeonMotion")
+    val scanPhase by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "rtaCurveScan"
+    )
+    val hueShift by motion.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 9000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "rtaHueShift"
+    )
+    val neonStops = listOf(
+        Color.hsv((hueShift + 178f) % 360f, 0.82f, 1f),
+        Color.hsv((hueShift + 218f) % 360f, 0.84f, 1f),
+        Color.hsv((hueShift + 272f) % 360f, 0.82f, 1f),
+        Color.hsv((hueShift + 320f) % 360f, 0.78f, 1f),
+        Color.hsv((hueShift + 28f) % 360f, 0.84f, 1f),
+        Color.hsv((hueShift + 92f) % 360f, 0.72f, 1f)
+    )
 
     Canvas(
         modifier = modifier
@@ -203,11 +237,14 @@ fun EqCurveCanvas(
             if (mag > 0.01f) {
                 val bx = freqToX(freq, w) - barWidth / 2f
                 val barHeight = mag * h * 0.86f
+                val bandColor = if (isPoweredOn) {
+                    Color.hsv((hueShift + idx * (360f / 31f)) % 360f, 0.82f, 1f)
+                } else curveColor
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            curveColor.copy(alpha = 0.28f),
-                            curveColor.copy(alpha = 0.03f)
+                            bandColor.copy(alpha = if (isPoweredOn) 0.82f else 0.28f),
+                            bandColor.copy(alpha = 0.04f)
                         ),
                         startY = h - barHeight,
                         endY = h
@@ -215,6 +252,15 @@ fun EqCurveCanvas(
                     topLeft = Offset(bx.coerceIn(0f, w - barWidth), h - barHeight),
                     size = Size(barWidth, barHeight)
                 )
+                if (isPoweredOn && barHeight > 3.dp.toPx()) {
+                    drawLine(
+                        color = bandColor.copy(alpha = 0.9f),
+                        start = Offset(bx.coerceIn(0f, w - barWidth), h - barHeight),
+                        end = Offset((bx + barWidth).coerceIn(barWidth, w), h - barHeight),
+                        strokeWidth = 1.7.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
             }
         }
 
@@ -254,17 +300,51 @@ fun EqCurveCanvas(
         )
 
         if (isPoweredOn) {
+            val movingBrush = Brush.horizontalGradient(
+                colors = neonStops,
+                startX = (scanPhase - 1f) * w,
+                endX = (scanPhase + 1f) * w
+            )
+            val glowBrush = Brush.horizontalGradient(
+                colors = neonStops.map { it.copy(alpha = 0.28f) },
+                startX = (scanPhase - 1f) * w,
+                endX = (scanPhase + 1f) * w
+            )
             drawPath(
                 path = curvePath,
-                color = curveColor.copy(alpha = 0.22f),
-                style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+                brush = glowBrush,
+                style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round)
+            )
+            drawPath(
+                path = curvePath,
+                brush = movingBrush,
+                style = Stroke(width = 3.4.dp.toPx(), cap = StrokeCap.Round)
+            )
+
+            // A luminous scan point travels along the EQ response without changing DSP values.
+            val scanX = scanPhase * w
+            val scanRatio = scanPhase.coerceIn(0f, 1f)
+            val scanFreq = (20.0 * 1000.0.pow(scanRatio.toDouble())).toFloat()
+            val scanY = gainToY(Iso31Bands.computeCompositeGain(scanFreq, currentBands), h)
+            val scanCenter = Offset(scanX, scanY)
+            val scanColor = Color.hsv((hueShift + 245f) % 360f, 0.7f, 1f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.72f), scanColor.copy(alpha = 0.44f), Color.Transparent),
+                    center = scanCenter,
+                    radius = 16.dp.toPx()
+                ),
+                radius = 16.dp.toPx(),
+                center = scanCenter
+            )
+            drawCircle(color = Color.White.copy(alpha = 0.92f), radius = 2.4.dp.toPx(), center = scanCenter)
+        } else {
+            drawPath(
+                path = curvePath,
+                color = curveColor,
+                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
             )
         }
-        drawPath(
-            path = curvePath,
-            color = curveColor,
-            style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
-        )
 
         // Band handles
         currentBands.forEachIndexed { idx, band ->
