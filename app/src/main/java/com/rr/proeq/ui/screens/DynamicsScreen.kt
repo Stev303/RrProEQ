@@ -32,6 +32,7 @@ import com.rr.proeq.model.CompressorState
 import com.rr.proeq.model.MasterKnobsState
 import com.rr.proeq.ui.components.CompressorCurveAndMeter
 import com.rr.proeq.ui.components.StudioKnob
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.TabularNumStyle
 import java.util.Locale
