@@ -681,7 +681,7 @@ private fun RackPillButton(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(5.dp))
-            .background(if (active) activeColor.copy(alpha = 0.16f) else LocalRrPalette.current.chassis)
+            .background(Brush.verticalGradient(listOf(LocalRrPalette.current.card, if (active) activeColor.copy(alpha = 0.22f) else LocalRrPalette.current.chassis, LocalRrPalette.current.card)))
             .border(1.dp, if (active) activeColor else LocalRrPalette.current.border, RoundedCornerShape(5.dp))
             .clickable { onClick() }
             .padding(horizontal = 7.dp, vertical = 3.dp)
@@ -706,7 +706,7 @@ private fun RackChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(7.dp))
-            .background(if (selected) color.copy(alpha = 0.15f) else LocalRrPalette.current.chassis)
+            .background(Brush.verticalGradient(if (selected) listOf(color.copy(alpha = 0.2f), LocalRrPalette.current.card, color.copy(alpha = 0.1f)) else listOf(LocalRrPalette.current.card, LocalRrPalette.current.chassis, LocalRrPalette.current.card)))
             .border(1.dp, if (selected) color else LocalRrPalette.current.border, RoundedCornerShape(7.dp))
             .clickable { onClick() }
             .padding(horizontal = 9.dp, vertical = 5.dp)
