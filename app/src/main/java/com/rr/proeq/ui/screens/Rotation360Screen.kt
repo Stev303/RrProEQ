@@ -68,7 +68,7 @@ fun Rotation360Screen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 10.dp, vertical = 8.dp)
-            .prismaticMenuMotion(enabled = isActive, intensity = 0.28f),
+            .prismaticMenuMotion(intensity = 0.28f),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Main Radar & Switch Card
