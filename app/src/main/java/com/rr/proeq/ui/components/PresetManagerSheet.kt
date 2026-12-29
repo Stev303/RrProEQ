@@ -61,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Brush
 import com.rr.proeq.model.PresetCategory
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.theme.LocalRrPalette
@@ -122,7 +123,8 @@ fun PresetManagerSheet(
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp)
                 .padding(bottom = 24.dp)
-                .prismaticMenuMotion(intensity = 0.34f),
+                .prismaticMenuMotion(intensity = 0.34f)
+                .studioRackChrome(palette.accentSpatial),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
