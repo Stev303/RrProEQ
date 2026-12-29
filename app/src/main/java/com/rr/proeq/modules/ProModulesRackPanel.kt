@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rr.proeq.ui.components.prismaticMenuMotion
+import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.LocalRrPalette
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -68,7 +70,7 @@ fun ProModulesRackPanel(
     var expandMultiband by remember { mutableStateOf(false) }
 
     Surface(
-        modifier = modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f),
+        modifier = modifier.fillMaxWidth().prismaticMenuMotion(intensity = 0.3f).studioRackChrome(LocalRrPalette.current.accentPrimary),
         shape = RoundedCornerShape(14.dp),
         color = LocalRrPalette.current.panel,
         border = BorderStroke(1.dp, LocalRrPalette.current.border)
@@ -548,7 +550,8 @@ private fun ModuleCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(LocalRrPalette.current.card)
+            .background(Brush.verticalGradient(listOf(LocalRrPalette.current.card, LocalRrPalette.current.panel, LocalRrPalette.current.card)))
+            .studioRackChrome(accent, cornerRadius = 10.dp, subtle = true)
             .border(1.dp, if (enabled) accent.copy(alpha = 0.55f) else LocalRrPalette.current.border, RoundedCornerShape(10.dp))
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
