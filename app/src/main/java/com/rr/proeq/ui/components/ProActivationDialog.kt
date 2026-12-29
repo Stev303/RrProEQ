@@ -66,6 +66,7 @@ import com.rr.proeq.R
 import com.rr.proeq.security.TrialLicenseManager
 import com.rr.proeq.security.TrialLicenseUiState
 import com.rr.proeq.ui.theme.LocalRrPalette
+import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.theme.TabularNumStyle
 import com.rr.proeq.ui.theme.rrTextFieldColors
 import java.net.URLEncoder
