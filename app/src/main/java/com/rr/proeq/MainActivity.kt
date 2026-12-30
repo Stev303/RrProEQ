@@ -3,6 +3,7 @@ package com.rr.proeq
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Save
@@ -672,6 +674,27 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         accent = palette.accentSecondary,
                         showActiveDot = proModulesStateHasEnabledModules(proModulesState),
                         onClick = { selectedTab = 3 },
+                        modifier = Modifier.weight(1f)
+                    )
+                    StudioNavItem(
+                        title = "PITCH",
+                        icon = Icons.Default.MusicNote,
+                        selected = false,
+                        accent = palette.accentSpatial,
+                        onClick = {
+                            val transposeIntent = context.packageManager
+                                .getLaunchIntentForPackage("com.example.transpose")
+                            if (transposeIntent != null) {
+                                context.startActivity(transposeIntent)
+                            } else {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://github.com/joh9911/Transpose/releases/latest")
+                                    )
+                                )
+                            }
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
