@@ -24,7 +24,7 @@ class ProLifetimeLicenseProvider : ContentProvider() {
     ): Cursor {
         val appContext = requireNotNull(context) { "Provider is not attached to a context" }
         val callerPackages = appContext.packageManager.getPackagesForUid(Binder.getCallingUid()).orEmpty()
-        if (AUTHORIZED_CALLER_PACKAGE !in callerPackages) {
+        if (callerPackages.none { it in AUTHORIZED_CALLER_PACKAGES }) {
             throw SecurityException("Only RrTube & Transpose may read the RrProEQ license status")
         }
 
@@ -50,7 +50,10 @@ class ProLifetimeLicenseProvider : ContentProvider() {
     ): Int = 0
 
     private companion object {
-        const val AUTHORIZED_CALLER_PACKAGE = "com.example.transpose"
+        val AUTHORIZED_CALLER_PACKAGES = setOf(
+            "com.example.transpose",
+            "com.example.transpose.protest"
+        )
         val COLUMNS = arrayOf("is_pro_lifetime")
     }
 }
