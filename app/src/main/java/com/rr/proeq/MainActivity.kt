@@ -993,13 +993,17 @@ private fun YouTubeScreen(
             }
         }
         AndroidView(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 4.dp),
+            modifier = Modifier.fillMaxSize(),
             factory = { context ->
                 WebView(context).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.setSupportZoom(false)
+                    settings.builtInZoomControls = false
+                    settings.displayZoomControls = false
+                    settings.textZoom = 100
                     settings.mediaPlaybackRequiresUserGesture = true
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
