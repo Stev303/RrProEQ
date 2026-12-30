@@ -3,6 +3,7 @@
 
     <queries>
         <package android:name="com.example.transpose" />
+        <package android:name="com.example.transpose.protest" />
     </queries>
 
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
