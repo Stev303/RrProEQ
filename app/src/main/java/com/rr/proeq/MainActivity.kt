@@ -445,27 +445,6 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                                     DropdownMenuItem(
                                         leadingIcon = {
                                             Icon(
-                                                imageVector = Icons.Default.PlayArrow,
-                                                contentDescription = null,
-                                                tint = Color(0xFFFF3B30)
-                                            )
-                                        },
-                                        text = {
-                                            Text(
-                                                "YouTube",
-                                                color = palette.textPrimary,
-                                                fontWeight = FontWeight.SemiBold,
-                                                fontSize = 13.sp
-                                            )
-                                        },
-                                        onClick = {
-                                            showOverflowMenu = false
-                                            selectedTab = 4
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        leadingIcon = {
-                                            Icon(
                                                 imageVector = Icons.Default.Palette,
                                                 contentDescription = null,
                                                 tint = palette.accentSecondary
