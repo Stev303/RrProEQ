@@ -20,7 +20,7 @@ class TransposeApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+        registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 startedActivityCount += 1
             }
