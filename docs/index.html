@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rr Pro EQ — Download APK Resmi | 31-Band EQ, 360° Audio &amp; PRO DSP</title>
-  <meta name="description" content="Download gratis APK Rr Pro EQ untuk Android. 31-Band ISO Parametric &amp; Graphic EQ, Studio Compressor, Master Knobs, Auto 360° 3D Audio Rotation, dan Gemini AI Preset Bridge." />
+  <title>Rr Pro EQ &amp; RrTube — Unduh Aplikasi Audio Android</title>
+  <meta name="description" content="Unduh Rr Pro EQ dan RrTube &amp; Transpose untuk Android. EQ 31 band, PRO DSP, YouTube pitch changer, vocal remover, dan panduan Pro Lifetime." />
   <meta name="theme-color" content="#101215" />
   <style>
     :root {
@@ -209,6 +209,26 @@
 
     .btn-secondary:hover {
       border-color: var(--cyan);
+    }
+
+    .btn-rrtube {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #a855f7, #7138d4);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-rrtube:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.38);
     }
 
     .release-meta {
@@ -760,12 +780,13 @@
           <circle cx="66" cy="70" r="5.5" fill="#FF8C24"/>
         </svg>
         <span>Rr Pro EQ</span>
-        <span class="brand-badge" id="nav-version">v2.5.4</span>
+        <span class="brand-badge" id="nav-version">v2.6.2</span>
       </div>
 
       <nav class="nav-links">
         <a href="#tampilan-aplikasi">Tampilan Aplikasi</a>
         <a href="#ai-music-assistant">AI Assistant</a>
+        <a href="#rrtube">RrTube &amp; Transpose</a>
         <a href="#fitur">Fitur</a>
         <a href="#panduan-preset">Cara Pakai Preset</a>
         <a href="#panduan-pro-dsp">Panduan PRO DSP</a>
@@ -804,10 +825,13 @@
             <a class="btn-secondary" href="#preset-gemini">
               <span>✨ Cara Buat Preset Gemini</span>
             </a>
+            <a class="btn-rrtube" href="https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.5/app-debug.apk">
+              <span>⬇ Download RrTube &amp; Transpose (.apk)</span>
+            </a>
           </div>
 
           <div class="release-meta">
-            <span>Versi: <strong id="meta-version">v2.5.4</strong></span>
+            <span>Versi: <strong id="meta-version">v2.6.2</strong></span>
             <span>Ukuran: <strong id="meta-size">~13.4 MB (.apk)</strong></span>
             <span>Diperbarui: <strong id="meta-date">Terbaru</strong></span>
           </div>
@@ -1416,6 +1440,44 @@ WAJIB keluarkan HANYA JSON valid tanpa penjelasan tambahan dengan struktur:
       </div>
     </section>
 
+    <section id="rrtube">
+      <div class="container">
+        <div class="section-header">
+          <h2>RrTube &amp; Transpose</h2>
+          <p>Buka video YouTube dan ubah pitch atau terapkan efek audio saat pemutaran. Akses dari RrProEQ memerlukan lisensi Pro Lifetime aktif.</p>
+        </div>
+
+        <div class="cta-group" style="justify-content: center; margin: 22px 0 12px;">
+          <a id="download-rrtube-btn" class="btn-rrtube" href="https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.5/app-debug.apk">
+            <span>⬇ Download RrTube &amp; Transpose v1.3.5 (.apk)</span>
+          </a>
+        </div>
+        <p style="text-align:center; color:var(--text-muted); font-size:.84rem;">Android 7.1 atau lebih baru. RrProEQ 2.6.2+ diperlukan untuk verifikasi akses Pro Lifetime.</p>
+
+        <div class="manual-grid">
+          <article class="manual-card">
+            <span class="manual-step">Langkah 01</span>
+            <h3>Pasang dan buka</h3>
+            <p>Unduh APK di atas lalu pasang di Android. Di RrProEQ, aktifkan PRO LIFETIME lalu ketuk menu <strong>RRTUBE</strong> di samping <strong>PRO DSP</strong>. Jika belum terpasang, menu akan mengunduh APK untuk dipasang.</p>
+          </article>
+          <article class="manual-card">
+            <span class="manual-step">Langkah 02</span>
+            <h3>Atur pitch lagu</h3>
+            <p>Pilih video dan mulai pemutaran. Gunakan kontrol <strong>Pitch</strong> untuk menaikkan atau menurunkan nada per semitone sambil mendengarkan. Perubahan berlaku langsung selama pemutaran.</p>
+          </article>
+          <article class="manual-card">
+            <span class="manual-step">Langkah 03</span>
+            <h3>Gunakan efek audio</h3>
+            <p>Di panel efek, sesuaikan EQ, reverb, filter, chorus, atau vocal removal saat video diputar. Vocal removal memerlukan perangkat 64-bit yang didukung dan memakai CPU lebih berat.</p>
+          </article>
+        </div>
+
+        <div class="tip-banner">
+          <strong>Akses Pro Lifetime:</strong> RrTube memeriksa lisensi aktif dari RrProEQ saat dibuka dan saat kembali ke layar depan. Pastikan RrProEQ versi 2.6.2 atau lebih baru terpasang dan lisensi PRO LIFETIME aktif.
+          <br><strong>Catatan pemasangan:</strong> bila perangkat pernah memasang RrTube versi lama dan Android menolak pemasangan karena sertifikat berbeda, hapus RrTube lama lalu pasang versi 1.3.5.
+        </div>
+      </div>
+    </section>
     <section id="cara-install">
       <div class="container">
         <div class="section-header">
