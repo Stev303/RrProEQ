@@ -1005,6 +1005,19 @@ private fun YouTubeScreen(
                     settings.mediaPlaybackRequiresUserGesture = true
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: android.webkit.WebResourceRequest?
+                        ): Boolean {
+                            val host = request?.url?.host.orEmpty()
+                            val allowed = host == "youtube.com" ||
+                                host.endsWith(".youtube.com") ||
+                                host == "youtu.be" ||
+                                host == "google.com" ||
+                                host.endsWith(".google.com")
+                            return !allowed
+                        }
+
                         override fun onPageStarted(
                             view: WebView?,
                             url: String?,
@@ -1016,6 +1029,11 @@ private fun YouTubeScreen(
                     onWebViewCreated(this)
                     loadUrl(currentUrl)
                 }
+            },
+            onRelease = { webView ->
+                webView.stopLoading()
+                webView.destroy()
+                onWebViewCreated(null)
             }
         )
     }
