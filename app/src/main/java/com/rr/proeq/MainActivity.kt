@@ -8,6 +8,8 @@ import android.widget.Toast
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceResponse
+import java.io.ByteArrayInputStream
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -1001,6 +1003,35 @@ private fun YouTubeScreen(
                     settings.mediaPlaybackRequiresUserGesture = true
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
+                        override fun shouldInterceptRequest(
+                            view: WebView?,
+                            request: android.webkit.WebResourceRequest?
+                        ): WebResourceResponse? {
+                            val uri = request?.url ?: return null
+                            val host = uri.host.orEmpty().lowercase()
+                            val path = uri.path.orEmpty().lowercase()
+                            val blockedAdDomain = listOf(
+                                "doubleclick.net",
+                                "googlesyndication.com",
+                                "googleadservices.com",
+                                "adservice.google.com"
+                            ).any { host == it || host.endsWith(".$it") }
+                            val blockedYouTubeAdPath = host.endsWith("youtube.com") && (
+                                path.startsWith("/pagead/") ||
+                                    path.startsWith("/api/stats/ads") ||
+                                    path.startsWith("/get_midroll_info")
+                                )
+                            if (!blockedAdDomain && !blockedYouTubeAdPath) return null
+                            return WebResourceResponse(
+                                "text/plain",
+                                "utf-8",
+                                204,
+                                "No Content",
+                                emptyMap(),
+                                ByteArrayInputStream(ByteArray(0))
+                            )
+                        }
+
                         override fun shouldOverrideUrlLoading(
                             view: WebView?,
                             request: android.webkit.WebResourceRequest?
