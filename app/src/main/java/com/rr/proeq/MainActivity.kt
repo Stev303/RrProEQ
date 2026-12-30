@@ -5,10 +5,14 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -82,6 +86,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -153,6 +158,8 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     val proModulesState by viewModel.proModulesViewModel.state.collectAsState()
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var youtubeUrl by rememberSaveable { mutableStateOf("https://m.youtube.com/") }
+    var youtubeWebView by remember { mutableStateOf<WebView?>(null) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var showAiDialog by remember { mutableStateOf(false) }
     var showAiMusicAssistant by remember { mutableStateOf(false) }
@@ -168,6 +175,11 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
 
     val isLockedByTrialExpiry = !state.trialState.hasFullAccess
     val isDspActive = state.isPoweredOn && !isLockedByTrialExpiry
+
+    BackHandler(enabled = selectedTab == 4) {
+        val webView = youtubeWebView
+        if (webView?.canGoBack() == true) webView.goBack() else selectedTab = 0
+    }
 
     LaunchedEffect(Unit) {
         when (val res = UpdateManager.checkForUpdate()) {
@@ -438,7 +450,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                                         },
                                         text = {
                                             Text(
-                                                "YouTube + Transpose (Brave)",
+                                                "YouTube",
                                                 color = palette.textPrimary,
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 13.sp
@@ -446,24 +458,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                                         },
                                         onClick = {
                                             showOverflowMenu = false
-                                            val braveIntent = Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse("https://www.youtube.com/")
-                                            ).setPackage("com.brave.browser")
-                                            try {
-                                                context.startActivity(braveIntent)
-                                                Toast.makeText(
-                                                    context,
-                                                    "YouTube dibuka di Brave. Gunakan ekstensi Transpose jika sudah terpasang.",
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                            } catch (_: ActivityNotFoundException) {
-                                                Toast.makeText(
-                                                    context,
-                                                    "Brave belum terpasang di perangkat ini.",
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                            }
+                                            selectedTab = 4
                                         }
                                     )
                                     DropdownMenuItem(
@@ -762,10 +757,33 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         isPoweredOn = isDspActive,
                         onUpdateRotation360 = { viewModel.updateRotation360(it) }
                     )
-                    else -> ProModulesRackPanel(
+                    3 -> ProModulesRackPanel(
                         viewModel = viewModel.proModulesViewModel,
                         adapter = ProModulesServiceAdapter,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)
+                    )
+                    else -> YouTubeScreen(
+                        currentUrl = youtubeUrl,
+                        onUrlChanged = { youtubeUrl = it },
+                        onWebViewCreated = { youtubeWebView = it },
+                        onOpenInBrave = { url ->
+                            val braveIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                .setPackage("com.brave.browser")
+                            try {
+                                context.startActivity(braveIntent)
+                                Toast.makeText(
+                                    context,
+                                    "Video dibuka di Brave. Gunakan ekstensi Transpose jika sudah terpasang.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(
+                                    context,
+                                    "Brave belum terpasang di perangkat ini.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
                     )
                 }
             }
@@ -936,6 +954,77 @@ private fun StudioNavItem(
     }
 }
 
+
+
+@Composable
+private fun YouTubeScreen(
+    currentUrl: String,
+    onUrlChanged: (String) -> Unit,
+    onWebViewCreated: (WebView?) -> Unit,
+    onOpenInBrave: (String) -> Unit
+) {
+    val palette = LocalRrPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.chassis)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(palette.panel)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "YouTube",
+                color = palette.textPrimary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
+            androidx.compose.material3.TextButton(
+                onClick = { onOpenInBrave(currentUrl) }
+            ) {
+                Text(
+                    text = "Buka di Brave untuk Transpose",
+                    color = palette.accentPrimary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        AndroidView(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 4.dp),
+            factory = { context ->
+                WebView(context).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = true
+                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(
+                            view: WebView?,
+                            url: String?,
+                            favicon: android.graphics.Bitmap?
+                        ) {
+                            url?.let(onUrlChanged)
+                        }
+                    }
+                    onWebViewCreated(this)
+                    loadUrl(currentUrl)
+                }
+            }
+        )
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            onWebViewCreated(null)
+        }
+    }
+}
 
 private fun proModulesStateHasEnabledModules(state: com.rr.proeq.modules.ProModulesState): Boolean =
     !state.bypassAll && (
