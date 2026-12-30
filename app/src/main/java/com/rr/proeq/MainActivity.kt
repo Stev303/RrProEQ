@@ -179,9 +179,24 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             } else {
                 null
             }
-            val launchIntent = privateTestLaunchIntent
-                ?: context.packageManager.getLaunchIntentForPackage("com.example.transpose")
-            if (launchIntent != null) {
+            val standardLaunchIntent =
+                context.packageManager.getLaunchIntentForPackage("com.example.transpose")
+            val launchIntent = privateTestLaunchIntent ?: if (BuildConfig.DEBUG) null else standardLaunchIntent
+            if (BuildConfig.DEBUG && privateTestLaunchIntent == null) {
+                Toast.makeText(
+                    context,
+                    "Pasang APK RrTube uji dari GitHub Actions terlebih dahulu.",
+                    Toast.LENGTH_LONG
+                ).show()
+                runCatching {
+                    context.startActivity(
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/Stev303/RrTube-Transpose/actions")
+                        )
+                    )
+                }
+            } else if (launchIntent != null) {
                 runCatching { context.startActivity(launchIntent) }
                     .onFailure {
                         Toast.makeText(context, "RrTube & Transpose tidak dapat dibuka.", Toast.LENGTH_LONG).show()
