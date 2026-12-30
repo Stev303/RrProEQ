@@ -7,8 +7,6 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
-import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
 import com.example.media.manager.AudioEffectsManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -22,16 +20,6 @@ class TransposeApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
-        if (FirebaseApp.getApps(this).isEmpty()) {
-            FirebaseApp.initializeApp(
-                this,
-                FirebaseOptions.Builder()
-                    .setApplicationId("1:000000000000:android:0000000000000000")
-                    .setApiKey("rrproeq-local-transpose-no-remote-config-key")
-                    .setProjectId("rrproeq-transpose-test")
-                    .build()
-            )
-        }
         registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 startedActivityCount += 1
