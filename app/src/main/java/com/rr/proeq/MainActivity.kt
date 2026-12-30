@@ -170,7 +170,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     val isLockedByTrialExpiry = !state.trialState.hasFullAccess
     val isDspActive = state.isPoweredOn && !isLockedByTrialExpiry
 
-    val openOrDownloadRrTubeTranspose = {
+    val openOrDownloadRrTubeTranspose: () -> Unit = {
         if (!state.trialState.isProUnlocked) {
             showActivationModal = true
         } else {
