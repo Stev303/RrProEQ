@@ -174,7 +174,13 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
         if (!state.trialState.isProUnlocked) {
             showActivationModal = true
         } else {
-            val launchIntent = context.packageManager.getLaunchIntentForPackage("com.example.transpose")
+            val privateTestLaunchIntent = if (BuildConfig.DEBUG) {
+                context.packageManager.getLaunchIntentForPackage("com.example.transpose.protest")
+            } else {
+                null
+            }
+            val launchIntent = privateTestLaunchIntent
+                ?: context.packageManager.getLaunchIntentForPackage("com.example.transpose")
             if (launchIntent != null) {
                 runCatching { context.startActivity(launchIntent) }
                     .onFailure {
