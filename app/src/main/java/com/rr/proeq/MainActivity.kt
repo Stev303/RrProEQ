@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Sync
@@ -672,6 +673,16 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         accent = palette.accentSecondary,
                         showActiveDot = proModulesStateHasEnabledModules(proModulesState),
                         onClick = { selectedTab = 3 },
+                        modifier = Modifier.weight(1f)
+                    )
+                    StudioNavItem(
+                        title = "PITCH",
+                        icon = Icons.Default.PlayArrow,
+                        selected = false,
+                        accent = palette.accentPrimary,
+                        onClick = {
+                            context.startActivity(Intent(context, TransposeActivity::class.java))
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
