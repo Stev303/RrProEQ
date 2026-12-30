@@ -1,7 +1,10 @@
 package com.rr.proeq
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -41,6 +44,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Sync
@@ -424,6 +428,44 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                                         .background(palette.panel)
                                         .border(1.dp, palette.border, RoundedCornerShape(10.dp))
                                 ) {
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.PlayArrow,
+                                                contentDescription = null,
+                                                tint = Color(0xFFFF3B30)
+                                            )
+                                        },
+                                        text = {
+                                            Text(
+                                                "YouTube + Transpose (Brave)",
+                                                color = palette.textPrimary,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 13.sp
+                                            )
+                                        },
+                                        onClick = {
+                                            showOverflowMenu = false
+                                            val braveIntent = Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://www.youtube.com/")
+                                            ).setPackage("com.brave.browser")
+                                            try {
+                                                context.startActivity(braveIntent)
+                                                Toast.makeText(
+                                                    context,
+                                                    "YouTube dibuka di Brave. Gunakan ekstensi Transpose jika sudah terpasang.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            } catch (_: ActivityNotFoundException) {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Brave belum terpasang di perangkat ini.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                        }
+                                    )
                                     DropdownMenuItem(
                                         leadingIcon = {
                                             Icon(
