@@ -204,7 +204,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             } else {
                 runCatching {
                     val request = DownloadManager.Request(
-                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.4/app-debug.apk")
+                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.5/app-debug.apk")
                     )
                         .setTitle("RrTube & Transpose")
                         .setDescription("Mengunduh aplikasi untuk dipasang di perangkat ini")
@@ -212,7 +212,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                         .setDestinationInExternalPublicDir(
                             Environment.DIRECTORY_DOWNLOADS,
-                            "RrTube-Transpose-v1.3.4.apk"
+                            "RrTube-Transpose-v1.3.5.apk"
                         )
                     val downloadId = (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager)
                         .enqueue(request)
