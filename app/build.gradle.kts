@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("transpose.android.hilt")
 }
 
 val assistantApiUrl = providers.gradleProperty("assistantApiUrl")
@@ -75,6 +76,12 @@ android {
 }
 
 dependencies {
+    implementation(project(":feature:main"))
+    implementation(project(":core:ui"))
+    implementation(project(":media"))
+    implementation(project(":audio-effect"))
+    implementation("io.coil-kt:coil:2.7.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
