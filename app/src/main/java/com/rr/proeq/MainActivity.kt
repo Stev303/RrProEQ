@@ -75,6 +75,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -86,6 +87,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -711,6 +713,14 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         onClick = { selectedTab = 3 },
                         modifier = Modifier.weight(1f)
                     )
+                    StudioNavItem(
+                        title = "YOUTUBE",
+                        icon = Icons.Default.PlayArrow,
+                        selected = selectedTab == 4,
+                        accent = Color(0xFFFF3B30),
+                        onClick = { selectedTab = 4 },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -727,7 +737,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                 .prismaticMenuMotion(enabled = isDspActive, intensity = 0.16f)
         ) {
             AnimatedContent(
-                targetState = selectedTab,
+                targetState = selectedTab.coerceIn(0, 3),
                 transitionSpec = {
                     fadeIn(animationSpec = tween(170)) togetherWith fadeOut(animationSpec = tween(110))
                 },
@@ -762,31 +772,36 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         adapter = ProModulesServiceAdapter,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)
                     )
-                    else -> YouTubeScreen(
-                        currentUrl = youtubeUrl,
-                        onUrlChanged = { youtubeUrl = it },
-                        onWebViewCreated = { youtubeWebView = it },
-                        onOpenInBrave = { url ->
-                            val braveIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                .setPackage("com.brave.browser")
-                            try {
-                                context.startActivity(braveIntent)
-                                Toast.makeText(
-                                    context,
-                                    "Video dibuka di Brave. Gunakan ekstensi Transpose jika sudah terpasang.",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            } catch (_: ActivityNotFoundException) {
-                                Toast.makeText(
-                                    context,
-                                    "Brave belum terpasang di perangkat ini.",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
-                    )
                 }
             }
+            YouTubeScreen(
+                currentUrl = youtubeUrl,
+                isVisible = selectedTab == 4,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(if (selectedTab == 4) 1f else 0f)
+                    .zIndex(if (selectedTab == 4) 1f else -1f),
+                onUrlChanged = { youtubeUrl = it },
+                onWebViewCreated = { youtubeWebView = it },
+                onOpenInBrave = { url ->
+                    val braveIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        .setPackage("com.brave.browser")
+                    try {
+                        context.startActivity(braveIntent)
+                        Toast.makeText(
+                            context,
+                            "Video dibuka di Brave. Gunakan ekstensi Transpose jika sudah terpasang.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } catch (_: ActivityNotFoundException) {
+                        Toast.makeText(
+                            context,
+                            "Brave belum terpasang di perangkat ini.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            )
         }
     }
 
@@ -959,13 +974,15 @@ private fun StudioNavItem(
 @Composable
 private fun YouTubeScreen(
     currentUrl: String,
+    isVisible: Boolean,
+    modifier: Modifier = Modifier,
     onUrlChanged: (String) -> Unit,
     onWebViewCreated: (WebView?) -> Unit,
     onOpenInBrave: (String) -> Unit
 ) {
     val palette = LocalRrPalette.current
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(palette.chassis)
     ) {
