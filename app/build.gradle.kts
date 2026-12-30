@@ -31,7 +31,7 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 30
+        versionCode = 30 // New install-over release code after 2.6.1
         versionName = "2.6.2"
 
         buildConfigField("String", "AI_ASSISTANT_API_URL", "\"${assistantApiUrl}\"")
