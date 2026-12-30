@@ -1,10 +1,14 @@
 package com.rr.proeq
 
 import android.Manifest
+import android.app.DownloadManager
+import android.net.Uri
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.widget.Toast
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -40,6 +44,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Save
@@ -164,6 +169,51 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
 
     val isLockedByTrialExpiry = !state.trialState.hasFullAccess
     val isDspActive = state.isPoweredOn && !isLockedByTrialExpiry
+
+    val openOrDownloadRrTubeTranspose = {
+        if (!state.trialState.isProUnlocked) {
+            showActivationModal = true
+        } else {
+            val launchIntent = context.packageManager.getLaunchIntentForPackage("com.example.transpose")
+            if (launchIntent != null) {
+                runCatching { context.startActivity(launchIntent) }
+                    .onFailure {
+                        Toast.makeText(context, "RrTube & Transpose tidak dapat dibuka.", Toast.LENGTH_LONG).show()
+                    }
+            } else {
+                runCatching {
+                    val request = DownloadManager.Request(
+                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.4/app-debug.apk")
+                    )
+                        .setTitle("RrTube & Transpose")
+                        .setDescription("Mengunduh aplikasi untuk dipasang di perangkat ini")
+                        .setMimeType("application/vnd.android.package-archive")
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalPublicDir(
+                            Environment.DIRECTORY_DOWNLOADS,
+                            "RrTube-Transpose-v1.3.4.apk"
+                        )
+                    val downloadId = (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager)
+                        .enqueue(request)
+                    context.getSharedPreferences("rrtube_transpose_download", android.content.Context.MODE_PRIVATE)
+                        .edit()
+                        .putLong("download_id", downloadId)
+                        .apply()
+                    Toast.makeText(
+                        context,
+                        "Unduhan RrTube & Transpose dimulai. Lanjutkan pemasangan dari notifikasi unduhan.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }.onFailure {
+                    Toast.makeText(
+                        context,
+                        "Unduhan tidak dapat dimulai. Coba lagi saat koneksi internet tersedia.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         when (val res = UpdateManager.checkForUpdate()) {
@@ -672,6 +722,14 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         accent = palette.accentSecondary,
                         showActiveDot = proModulesStateHasEnabledModules(proModulesState),
                         onClick = { selectedTab = 3 },
+                        modifier = Modifier.weight(1f)
+                    )
+                    StudioNavItem(
+                        title = "RRTUBE",
+                        icon = Icons.Default.MusicNote,
+                        selected = false,
+                        accent = palette.accentPrimary,
+                        onClick = openOrDownloadRrTubeTranspose,
                         modifier = Modifier.weight(1f)
                     )
                 }
