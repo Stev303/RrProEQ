@@ -79,6 +79,12 @@ android {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.0.4")
     implementation(project(":feature:main"))
+    implementation(project(":core:data"))
+    implementation(project(":core:domain"))
+    implementation(project(":core:utils"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:library"))
+    implementation(project(":feature:convert"))
     implementation(project(":core:ui"))
     implementation(project(":media"))
     implementation(project(":audio-effect"))
