@@ -222,37 +222,32 @@ private fun SamplePadButton(
             .combinedClickable(onClick = onPlay, onLongClick = onImport)
             .padding(horizontal = 5.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = voice.title.uppercase(),
-                color = palette.textPrimary,
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            if (!importedName.isNullOrBlank()) {
+                Text(
+                    text = importedName,
+                    color = palette.textPrimary,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
             IconButton(onClick = onImport, modifier = Modifier.size(28.dp)) {
                 Icon(
                     imageVector = Icons.Default.FolderOpen,
-                    contentDescription = "Masukkan audio ke pad ${voice.title}",
+                    contentDescription = "Masukkan audio ke pad ${voice.ordinal + 1}",
                     tint = accent,
                     modifier = Modifier.size(16.dp)
                 )
             }
         }
-        Text(
-            text = importedName ?: voice.detail,
-            color = accent,
-            fontSize = if (importedName == null) 9.sp else 8.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
