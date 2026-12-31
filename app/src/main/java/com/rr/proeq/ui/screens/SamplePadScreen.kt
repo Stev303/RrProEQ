@@ -1,8 +1,14 @@
 package com.rr.proeq.ui.screens
 
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,9 +24,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rr.proeq.audio.SamplePadAudioEngine
@@ -35,10 +53,53 @@ import com.rr.proeq.audio.SamplePadVoice
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.LocalRrPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
 
 @Composable
 fun SamplePadScreen(modifier: Modifier = Modifier) {
     val palette = LocalRrPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val preferences = remember(context) {
+        context.getSharedPreferences("rr_sample_pad_imports", Context.MODE_PRIVATE)
+    }
+    val importedAudio = remember(context) {
+        mutableStateMapOf<Int, ImportedPadAudio>().apply {
+            SamplePadVoice.values().forEach { voice ->
+                val path = preferences.getString("file_${voice.ordinal}", null)
+                val name = preferences.getString("name_${voice.ordinal}", null)
+                if (path != null && name != null && File(path).isFile) {
+                    put(voice.ordinal, ImportedPadAudio(File(path), name))
+                }
+            }
+        }
+    }
+    val columns = if (LocalConfiguration.current.screenWidthDp >= 600) 4 else 3
+    var importTargetIndex by rememberSaveable { mutableIntStateOf(-1) }
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val targetIndex = importTargetIndex
+        val targetVoice = SamplePadVoice.values().getOrNull(targetIndex)
+        if (uri != null && targetVoice != null) {
+            scope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) { copyAudioIntoAppStorage(context, uri, targetIndex) }
+                }.onSuccess { imported ->
+                    importedAudio[targetIndex] = imported
+                    preferences.edit()
+                        .putString("file_$targetIndex", imported.file.absolutePath)
+                        .putString("name_$targetIndex", imported.displayName)
+                        .apply()
+                    Toast.makeText(context, "Audio dimasukkan ke pad ${targetVoice.title}.", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(context, "Audio tidak dapat dimasukkan ke Sample Pad.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
     val accents = listOf(
         palette.accentPrimary,
         palette.accentSecondary,
@@ -80,7 +141,7 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                 )
             }
             Text(
-                text = "Ketuk pad untuk memainkan suara drum dan perkusi.",
+                text = "Ketuk pad untuk memutar. Tahan pad atau tekan ikon folder untuk memasukkan audio dari HP.",
                 color = palette.textSecondary,
                 fontSize = 11.sp
             )
@@ -93,7 +154,7 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        SamplePadVoice.values().toList().chunked(4).forEachIndexed { rowIndex, rowVoices ->
+        SamplePadVoice.values().toList().chunked(columns).forEachIndexed { rowIndex, rowVoices ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -102,10 +163,22 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                     SamplePadButton(
                         voice = voice,
                         accent = accents[(rowIndex * 4 + columnIndex) % accents.size],
+                        importedName = importedAudio[voice.ordinal]?.displayName,
+                        onPlay = {
+                            SamplePadAudioEngine.trigger(
+                                context = context,
+                                voice = voice,
+                                importedAudio = importedAudio[voice.ordinal]?.file?.let { Uri.fromFile(it) }
+                            )
+                        },
+                        onImport = {
+                            importTargetIndex = voice.ordinal
+                            audioPicker.launch(arrayOf("audio/*"))
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
-                repeat(4 - rowVoices.size) { Spacer(modifier = Modifier.weight(1f)) }
+                repeat(columns - rowVoices.size) { Spacer(modifier = Modifier.weight(1f)) }
             }
         }
     }
@@ -115,6 +188,9 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
 private fun SamplePadButton(
     voice: SamplePadVoice,
     accent: Color,
+    importedName: String?,
+    onPlay: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRrPalette.current
@@ -125,26 +201,73 @@ private fun SamplePadButton(
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.19f), palette.card)))
             .studioRackChrome(accent, cornerRadius = 12.dp)
             .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-            .clickable { SamplePadAudioEngine.trigger(voice) }
+            .combinedClickable(onClick = onPlay, onLongClick = onImport)
             .padding(horizontal = 5.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = voice.title.uppercase(),
+                color = palette.textPrimary,
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onImport, modifier = Modifier.size(28.dp)) {
+                Icon(
+                    imageVector = Icons.Default.FolderOpen,
+                    contentDescription = "Masukkan audio ke pad ${voice.title}",
+                    tint = accent,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
         Text(
-            text = voice.title.uppercase(),
-            color = palette.textPrimary,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center,
-            maxLines = 2
-        )
-        Text(
-            text = voice.detail,
+            text = importedName ?: voice.detail,
             color = accent,
-            fontSize = 9.sp,
+            fontSize = if (importedName == null) 9.sp else 8.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+private data class ImportedPadAudio(val file: File, val displayName: String)
+
+private fun copyAudioIntoAppStorage(context: Context, uri: Uri, padIndex: Int): ImportedPadAudio {
+    val displayName = context.contentResolver.query(
+        uri,
+        arrayOf(OpenableColumns.DISPLAY_NAME),
+        null,
+        null,
+        null
+    )?.use { cursor ->
+        if (cursor.moveToFirst()) cursor.getString(0) else null
+    }?.takeIf { it.isNotBlank() } ?: "Audio ${padIndex + 1}"
+
+    val directory = File(context.filesDir, "sample_pad_audio")
+    if (!directory.exists() && !directory.mkdirs()) throw IOException("Cannot create sample pad folder")
+
+    val temporaryFile = File(directory, "pad_$padIndex.tmp")
+    val targetFile = File(directory, "pad_$padIndex.audio")
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        temporaryFile.outputStream().buffered().use { output -> input.copyTo(output) }
+    } ?: throw IOException("Cannot open selected audio")
+
+    if (temporaryFile.length() == 0L) {
+        temporaryFile.delete()
+        throw IOException("Selected audio is empty")
+    }
+    if (targetFile.exists() && !targetFile.delete()) throw IOException("Cannot replace sample pad audio")
+    if (!temporaryFile.renameTo(targetFile)) {
+        temporaryFile.copyTo(targetFile, overwrite = true)
+        temporaryFile.delete()
+    }
+    return ImportedPadAudio(targetFile, displayName)
 }

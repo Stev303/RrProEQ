@@ -1,7 +1,10 @@
 package com.rr.proeq.audio
 
+import android.content.Context
+import android.net.Uri
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.MediaPlayer
 import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -9,6 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Random
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.exp
@@ -45,7 +49,12 @@ object SamplePadAudioEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeTracks = AtomicInteger(0)
 
-    fun trigger(voice: SamplePadVoice) {
+    fun trigger(context: Context, voice: SamplePadVoice, importedAudio: Uri? = null) {
+        if (importedAudio != null) {
+            playImported(context.applicationContext, importedAudio)
+            return
+        }
+
         if (activeTracks.incrementAndGet() > MAX_ACTIVE_TRACKS) {
             activeTracks.decrementAndGet()
             return
@@ -86,6 +95,43 @@ object SamplePadAudioEngine {
                 }
                 activeTracks.decrementAndGet()
             }
+        }
+    }
+
+    private fun playImported(context: Context, uri: Uri) {
+        if (activeTracks.incrementAndGet() > MAX_ACTIVE_TRACKS) {
+            activeTracks.decrementAndGet()
+            return
+        }
+
+        val player = MediaPlayer()
+        val released = AtomicBoolean(false)
+        fun releasePlayer() {
+            if (released.compareAndSet(false, true)) {
+                runCatching { player.release() }
+                activeTracks.decrementAndGet()
+            }
+        }
+
+        try {
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            player.setOnPreparedListener { prepared ->
+                runCatching { prepared.start() }.onFailure { releasePlayer() }
+            }
+            player.setOnCompletionListener { releasePlayer() }
+            player.setOnErrorListener { _, _, _ ->
+                releasePlayer()
+                true
+            }
+            player.setDataSource(context, uri)
+            player.prepareAsync()
+        } catch (_: Exception) {
+            releasePlayer()
         }
     }
 
