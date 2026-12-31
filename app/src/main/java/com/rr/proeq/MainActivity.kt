@@ -123,6 +123,23 @@ import com.rr.proeq.update.UpdateCheckResult
 import com.rr.proeq.update.UpdateManager
 import kotlinx.coroutines.launch
 
+private fun isAtLeastRrTubeVersion(installedVersion: String?, minimumVersion: String): Boolean {
+    fun parseVersion(value: String): List<Int>? {
+        val parts = value.substringBefore('-').split('.')
+        val numbers = parts.map { it.toIntOrNull() ?: return null }
+        return numbers.takeIf { it.isNotEmpty() }
+    }
+
+    val installed = installedVersion?.let(::parseVersion) ?: return false
+    val minimum = parseVersion(minimumVersion) ?: return false
+    for (index in 0 until maxOf(installed.size, minimum.size)) {
+        val installedPart = installed.getOrElse(index) { 0 }
+        val minimumPart = minimum.getOrElse(index) { 0 }
+        if (installedPart != minimumPart) return installedPart > minimumPart
+    }
+    return true
+}
+
 private object ProModulesServiceAdapter : ProModulesDspAdapter {
     override fun getBase31BandEqDb(): Map<Float, Float> {
         return AudioEngineService.getInstance()?.getBase31BandEqDb()
@@ -184,8 +201,21 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
         if (!state.trialState.isProUnlocked) {
             showActivationModal = true
         } else {
-            val launchIntent = context.packageManager.getLaunchIntentForPackage("com.example.transpose.protest")
-                ?: context.packageManager.getLaunchIntentForPackage("com.example.transpose")
+            val packageCandidates = if (BuildConfig.DEBUG) {
+                listOf("com.example.transpose.protest", "com.example.transpose")
+            } else {
+                listOf("com.example.transpose")
+            }
+            val launchIntent = packageCandidates.firstNotNullOfOrNull { packageName ->
+                val installedVersion = runCatching {
+                    context.packageManager.getPackageInfo(packageName, 0).versionName
+                }.getOrNull()
+                if (isAtLeastRrTubeVersion(installedVersion, "1.3.9")) {
+                    context.packageManager.getLaunchIntentForPackage(packageName)
+                } else {
+                    null
+                }
+            }
             if (launchIntent != null) {
                 runCatching { context.startActivity(launchIntent) }
                     .onFailure {
@@ -194,7 +224,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             } else {
                 runCatching {
                     val request = DownloadManager.Request(
-                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.5/app-debug.apk")
+                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.9/app-debug.apk")
                     )
                         .setTitle("RrTube & Transpose")
                         .setDescription("Mengunduh aplikasi untuk dipasang di perangkat ini")
@@ -202,7 +232,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                         .setDestinationInExternalPublicDir(
                             Environment.DIRECTORY_DOWNLOADS,
-                            "RrTube-Transpose-v1.3.5.apk"
+                            "RrTube-Transpose-v1.3.9.apk"
                         )
                     val downloadId = (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager)
                         .enqueue(request)
