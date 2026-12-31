@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rr.proeq.audio.SamplePadAudioEngine
 import com.rr.proeq.audio.SamplePadVoice
+import com.rr.proeq.R
 import com.rr.proeq.ui.components.prismaticMenuMotion
 import com.rr.proeq.ui.components.studioRackChrome
 import com.rr.proeq.ui.theme.LocalRrPalette
@@ -80,6 +81,13 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
         }
     }
     val columns = if (LocalConfiguration.current.screenWidthDp >= 600) 4 else 3
+    val bundledSamples = mapOf(
+        0 to (R.raw.krik_krik_krik to "krik-krik-krik.mp3"),
+        1 to (R.raw.kids_saying_yay to "kids-saying-yay-sound-effect_3.mp3"),
+        2 to (R.raw.aplausos to "aplausos_2_FF42gBd.mp3"),
+        3 to (R.raw.petir to "petir.mp3"),
+        4 to (R.raw.suara_kambing to "suara-kambing.mp3")
+    )
     var importTargetIndex by rememberSaveable { mutableIntStateOf(-1) }
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val targetIndex = importTargetIndex
@@ -147,7 +155,7 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                 fontSize = 11.sp
             )
             Text(
-                text = "12 ONE-SHOT SOUNDS  •  44.1 kHz",
+                text = "5 AUDIO BAWAAN  •  7 PAD KOSONG",
                 color = palette.accentTertiary,
                 fontSize = 9.5.sp,
                 fontWeight = FontWeight.Bold,
@@ -164,13 +172,21 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                     SamplePadButton(
                         voice = voice,
                         accent = accents[(rowIndex * 4 + columnIndex) % accents.size],
-                        importedName = importedAudio[voice.ordinal]?.displayName,
+                        importedName = importedAudio[voice.ordinal]?.displayName
+                            ?: bundledSamples[voice.ordinal]?.second,
                         onPlay = {
-                            SamplePadAudioEngine.trigger(
-                                context = context,
-                                voice = voice,
-                                importedAudio = importedAudio[voice.ordinal]?.file?.let { Uri.fromFile(it) }
-                            )
+                            val customUri = importedAudio[voice.ordinal]?.file?.let { Uri.fromFile(it) }
+                            val bundledResource = bundledSamples[voice.ordinal]?.first
+                            val audioUri = customUri ?: bundledResource?.let {
+                                Uri.parse("android.resource://${context.packageName}/$it")
+                            }
+                            if (audioUri != null) {
+                                SamplePadAudioEngine.trigger(
+                                    context = context,
+                                    voice = voice,
+                                    importedAudio = audioUri
+                                )
+                            }
                         },
                         onImport = {
                             importTargetIndex = voice.ordinal
