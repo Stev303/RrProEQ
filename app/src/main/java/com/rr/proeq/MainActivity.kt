@@ -9,6 +9,7 @@ import android.widget.Toast
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import org.json.JSONObject
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -121,7 +122,46 @@ import com.rr.proeq.ui.widget.RrProEqWidgetProvider
 import com.rr.proeq.update.RemoteReleaseInfo
 import com.rr.proeq.update.UpdateCheckResult
 import com.rr.proeq.update.UpdateManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+
+private data class RrTubeReleaseInfo(val versionName: String, val apkUrl: String)
+
+private fun fetchLatestRrTubeRelease(): RrTubeReleaseInfo? {
+    val connection = URL("https://api.github.com/repos/Stev303/RrTube-Transpose/releases/latest")
+        .openConnection() as HttpURLConnection
+    return try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 8_000
+        connection.readTimeout = 8_000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "RrProEQ-Android")
+        if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+
+        val release = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val versionName = release.optString("tag_name").removePrefix("v").removePrefix("V")
+        val assets = release.optJSONArray("assets") ?: return null
+        val apkUrl = (0 until assets.length())
+            .asSequence()
+            .map { assets.optJSONObject(it) }
+            .filterNotNull()
+            .firstOrNull { it.optString("name") == "app-debug.apk" }
+            ?.optString("browser_download_url")
+            .orEmpty()
+        if (versionName.isBlank() || !apkUrl.startsWith("https://github.com/Stev303/RrTube-Transpose/releases/download/")) {
+            null
+        } else {
+            RrTubeReleaseInfo(versionName, apkUrl)
+        }
+    } catch (_: Exception) {
+        null
+    } finally {
+        connection.disconnect()
+    }
+}
 
 private fun isAtLeastRrTubeVersion(installedVersion: String?, minimumVersion: String): Boolean {
     fun parseVersion(value: String): List<Int>? {
@@ -201,56 +241,77 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
         if (!state.trialState.isProUnlocked) {
             showActivationModal = true
         } else {
-            val packageCandidates = if (BuildConfig.DEBUG) {
-                listOf("com.example.transpose.protest", "com.example.transpose")
-            } else {
-                listOf("com.example.transpose")
-            }
-            val launchIntent = packageCandidates.firstNotNullOfOrNull { packageName ->
-                val installedVersion = runCatching {
-                    context.packageManager.getPackageInfo(packageName, 0).versionName
-                }.getOrNull()
-                if (isAtLeastRrTubeVersion(installedVersion, "1.3.9")) {
-                    context.packageManager.getLaunchIntentForPackage(packageName)
+            coroutineScope.launch {
+                val packageCandidates = if (BuildConfig.DEBUG) {
+                    listOf("com.example.transpose.protest", "com.example.transpose")
                 } else {
-                    null
+                    listOf("com.example.transpose")
                 }
-            }
-            if (launchIntent != null) {
-                runCatching { context.startActivity(launchIntent) }
-                    .onFailure {
-                        Toast.makeText(context, "RrTube & Transpose tidak dapat dibuka.", Toast.LENGTH_LONG).show()
+                val latestRelease = withContext(Dispatchers.IO) { fetchLatestRrTubeRelease() }
+                val launchIntent = packageCandidates.firstNotNullOfOrNull { packageName ->
+                    val installedVersion = runCatching {
+                        context.packageManager.getPackageInfo(packageName, 0).versionName
+                    }.getOrNull()
+                    val isLaunchable = if (latestRelease != null) {
+                        isAtLeastRrTubeVersion(installedVersion, latestRelease.versionName)
+                    } else {
+                        installedVersion != null
                     }
-            } else {
-                runCatching {
-                    val request = DownloadManager.Request(
-                        Uri.parse("https://github.com/Stev303/RrTube-Transpose/releases/download/v1.3.9/app-debug.apk")
-                    )
-                        .setTitle("RrTube & Transpose")
-                        .setDescription("Mengunduh aplikasi untuk dipasang di perangkat ini")
-                        .setMimeType("application/vnd.android.package-archive")
-                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                        .setDestinationInExternalPublicDir(
-                            Environment.DIRECTORY_DOWNLOADS,
-                            "RrTube-Transpose-v1.3.9.apk"
-                        )
-                    val downloadId = (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager)
-                        .enqueue(request)
-                    context.getSharedPreferences("rrtube_transpose_download", android.content.Context.MODE_PRIVATE)
-                        .edit()
-                        .putLong("download_id", downloadId)
-                        .apply()
-                    Toast.makeText(
-                        context,
-                        "Unduhan RrTube & Transpose dimulai. Lanjutkan pemasangan dari notifikasi unduhan.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }.onFailure {
-                    Toast.makeText(
-                        context,
-                        "Unduhan tidak dapat dimulai. Coba lagi saat koneksi internet tersedia.",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    if (isLaunchable) context.packageManager.getLaunchIntentForPackage(packageName) else null
+                }
+
+                if (latestRelease == null) {
+                    if (launchIntent != null) {
+                        Toast.makeText(
+                            context,
+                            "Versi terbaru belum dapat diperiksa; membuka versi yang sudah terpasang.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        runCatching { context.startActivity(launchIntent) }
+                    } else {
+                        Toast.makeText(
+                            context,
+                            "Versi RrTube terbaru tidak dapat diperiksa. Periksa koneksi internet lalu coba lagi.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    return@launch
+                }
+
+                if (launchIntent != null) {
+                    runCatching { context.startActivity(launchIntent) }
+                        .onFailure {
+                            Toast.makeText(context, "RrTube & Transpose tidak dapat dibuka.", Toast.LENGTH_LONG).show()
+                        }
+                } else {
+                    runCatching {
+                        val request = DownloadManager.Request(Uri.parse(latestRelease.apkUrl))
+                            .setTitle("RrTube & Transpose v${latestRelease.versionName}")
+                            .setDescription("Mengunduh versi terbaru untuk dipasang di perangkat ini")
+                            .setMimeType("application/vnd.android.package-archive")
+                            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                            .setDestinationInExternalPublicDir(
+                                Environment.DIRECTORY_DOWNLOADS,
+                                "RrTube-Transpose-v${latestRelease.versionName}.apk"
+                            )
+                        val downloadId = (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as DownloadManager)
+                            .enqueue(request)
+                        context.getSharedPreferences("rrtube_transpose_download", android.content.Context.MODE_PRIVATE)
+                            .edit()
+                            .putLong("download_id", downloadId)
+                            .apply()
+                        Toast.makeText(
+                            context,
+                            "Unduhan RrTube & Transpose v${latestRelease.versionName} dimulai. Lanjutkan pemasangan dari notifikasi.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }.onFailure {
+                        Toast.makeText(
+                            context,
+                            "Unduhan tidak dapat dimulai. Coba lagi saat koneksi internet tersedia.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }
         }
