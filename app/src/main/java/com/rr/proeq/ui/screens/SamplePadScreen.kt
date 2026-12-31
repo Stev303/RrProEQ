@@ -185,7 +185,6 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SamplePadButton(
