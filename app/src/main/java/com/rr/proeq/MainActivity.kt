@@ -22,6 +22,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
@@ -111,6 +113,7 @@ import com.rr.proeq.ui.components.SkinSelectorDialog
 import com.rr.proeq.ui.screens.DynamicsScreen
 import com.rr.proeq.ui.screens.EqScreen
 import com.rr.proeq.ui.screens.Rotation360Screen
+import com.rr.proeq.ui.screens.SamplePadScreen
 import com.rr.proeq.ui.theme.LocalRrPalette
 import com.rr.proeq.ui.theme.RrProEqTheme
 import com.rr.proeq.ui.theme.TabularNumStyle
@@ -719,6 +722,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(66.dp)
+                    .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 10.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -729,7 +733,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         selected = selectedTab == 0,
                         accent = palette.accentPrimary,
                         onClick = { selectedTab = 0 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(72.dp)
                     )
                     StudioNavItem(
                         title = "DYNAMICS",
@@ -737,7 +741,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         selected = selectedTab == 1,
                         accent = palette.accentSecondary,
                         onClick = { selectedTab = 1 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(72.dp)
                     )
                     StudioNavItem(
                         title = "360° AUDIO",
@@ -746,7 +750,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         accent = palette.accentSpatial,
                         showActiveDot = state.rotation360.enabled,
                         onClick = { selectedTab = 2 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(72.dp)
                     )
                     StudioNavItem(
                         title = "PRO DSP",
@@ -755,7 +759,15 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         accent = palette.accentSecondary,
                         showActiveDot = proModulesStateHasEnabledModules(proModulesState),
                         onClick = { selectedTab = 3 },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(72.dp)
+                    )
+                    StudioNavItem(
+                        title = "SAMPLE PAD",
+                        icon = Icons.Default.GridView,
+                        selected = selectedTab == 4,
+                        accent = palette.accentTertiary,
+                        onClick = { selectedTab = 4 },
+                        modifier = Modifier.width(72.dp)
                     )
                     StudioNavItem(
                         title = "RRTUBE",
@@ -763,7 +775,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         selected = false,
                         accent = palette.accentPrimary,
                         onClick = openOrDownloadRrTubeTranspose,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.width(72.dp)
                     )
                 }
             }
@@ -802,11 +814,12 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         isPoweredOn = isDspActive,
                         onUpdateRotation360 = { viewModel.updateRotation360(it) }
                     )
-                    else -> ProModulesRackPanel(
+                    3 -> ProModulesRackPanel(
                         viewModel = viewModel.proModulesViewModel,
                         adapter = ProModulesServiceAdapter,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)
                     )
+                    else -> SamplePadScreen(modifier = Modifier.fillMaxSize())
                 }
             }
         }
@@ -840,6 +853,8 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         StudioNavItem("PRO DSP", Icons.Default.AutoAwesome, selectedTab == 3, palette.accentSecondary,
                             showActiveDot = proModulesStateHasEnabledModules(proModulesState),
                             onClick = { selectedTab = 3 }, modifier = Modifier.fillMaxWidth().height(64.dp))
+                        StudioNavItem("SAMPLE PAD", Icons.Default.GridView, selectedTab == 4, palette.accentTertiary,
+                            onClick = { selectedTab = 4 }, modifier = Modifier.fillMaxWidth().height(64.dp))
                         StudioNavItem("RRTUBE", Icons.Default.MusicNote, false, palette.accentPrimary,
                             onClick = openOrDownloadRrTubeTranspose, modifier = Modifier.fillMaxWidth().height(64.dp))
                     }
