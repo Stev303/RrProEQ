@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +89,8 @@ fun EqScreen(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRrPalette.current
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     val statusMotion = rememberInfiniteTransition(label = "rtaStatusMotion")
     val statusPulse by statusMotion.animateFloat(
         initialValue = 0.58f,
@@ -112,7 +117,13 @@ fun EqScreen(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
+            .then(
+                if (isLandscape) {
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                } else {
+                    Modifier.fillMaxSize()
+                }
+            )
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .prismaticMenuMotion(intensity = 0.22f),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -423,7 +434,7 @@ fun EqScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .then(if (isLandscape) Modifier.height(240.dp) else Modifier.weight(1f))
                 .clip(RoundedCornerShape(14.dp))
                 .background(Brush.verticalGradient(listOf(palette.panel, palette.card, palette.panel)))
                 .studioRackChrome(palette.accentTertiary)
