@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,6 +60,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +79,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -148,6 +151,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     val context = LocalContext.current
+    val isWideLayout = LocalConfiguration.current.screenWidthDp >= 840
     val lifecycleOwner = LocalLifecycleOwner.current
     val state by viewModel.engineUiState.collectAsState()
     val customPresets by viewModel.customPresets.collectAsState()
@@ -326,7 +330,9 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                     }
                     Row(
                         modifier = Modifier
+                            .widthIn(max = 1360.dp)
                             .fillMaxWidth()
+                            .align(Alignment.Center)
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -581,7 +587,9 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                 // Preset Selector Bar (44dp full touch target)
                 Row(
                     modifier = Modifier
+                        .widthIn(max = 1360.dp)
                         .fillMaxWidth()
+                        .align(Alignment.CenterHorizontally)
                         .padding(horizontal = 10.dp)
                         .padding(bottom = 8.dp)
                         .height(42.dp)
@@ -696,12 +704,13 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             }
         },
         bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(palette.panel)
-                    .navigationBarsPadding()
-            ) {
+            if (!isWideLayout) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette.panel)
+                        .navigationBarsPadding()
+                ) {
                 HorizontalDivider(color = palette.border, thickness = 1.dp)
                 Row(
                     modifier = Modifier
@@ -756,18 +765,9 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                 }
             }
         }
+        }
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(palette.chassis, palette.recessed)
-                    )
-                )
-                .padding(innerPadding)
-                .prismaticMenuMotion(enabled = isDspActive, intensity = 0.16f)
-        ) {
+        val screenContent: @Composable () -> Unit = {
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
@@ -804,6 +804,54 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         adapter = ProModulesServiceAdapter,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)
                     )
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(colors = listOf(palette.chassis, palette.recessed)))
+                .padding(innerPadding)
+                .prismaticMenuMotion(enabled = isDspActive, intensity = 0.16f)
+        ) {
+            if (isWideLayout) {
+                Row(Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .width(98.dp)
+                            .fillMaxHeight()
+                            .background(palette.panel)
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        StudioNavItem("PRO EQ", Icons.Default.GraphicEq, selectedTab == 0, palette.accentPrimary,
+                            onClick = { selectedTab = 0 }, modifier = Modifier.fillMaxWidth().height(64.dp))
+                        StudioNavItem("DYNAMICS", Icons.Default.Tune, selectedTab == 1, palette.accentSecondary,
+                            onClick = { selectedTab = 1 }, modifier = Modifier.fillMaxWidth().height(64.dp))
+                        StudioNavItem("360° AUDIO", Icons.Default.Sync, selectedTab == 2, palette.accentSpatial,
+                            showActiveDot = state.rotation360.enabled, onClick = { selectedTab = 2 },
+                            modifier = Modifier.fillMaxWidth().height(64.dp))
+                        StudioNavItem("PRO DSP", Icons.Default.AutoAwesome, selectedTab == 3, palette.accentSecondary,
+                            showActiveDot = proModulesStateHasEnabledModules(proModulesState),
+                            onClick = { selectedTab = 3 }, modifier = Modifier.fillMaxWidth().height(64.dp))
+                        StudioNavItem("RRTUBE", Icons.Default.MusicNote, false, palette.accentPrimary,
+                            onClick = openOrDownloadRrTubeTranspose, modifier = Modifier.fillMaxWidth().height(64.dp))
+                    }
+                    VerticalDivider(color = palette.border, modifier = Modifier.fillMaxHeight())
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Box(Modifier.widthIn(max = 1440.dp).fillMaxSize()) { screenContent() }
+                    }
+                }
+            } else {
+                Box(Modifier.fillMaxSize()) { screenContent() }
                 }
             }
         }
