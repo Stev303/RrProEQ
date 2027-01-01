@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,12 +24,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +74,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun SamplePadScreen(modifier: Modifier = Modifier) {
@@ -235,17 +251,23 @@ private fun SamplePadButton(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRrPalette.current
+    val focusManager = LocalFocusManager.current
+    var volumeText by remember(voice.ordinal) { mutableStateOf((volume * 100).toInt().toString()) }
+    var isVolumeFieldFocused by remember(voice.ordinal) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(volume, isVolumeFieldFocused) {
+        if (!isVolumeFieldFocused) volumeText = (volume * 100).toInt().toString()
+    }
     Column(
         modifier = modifier
-            .height(142.dp)
+            .height(112.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.19f), palette.card)))
             .studioRackChrome(accent, cornerRadius = 12.dp)
             .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
             .combinedClickable(onClick = onPlay, onLongClick = onImport)
-            .padding(horizontal = 7.dp, vertical = 6.dp),
+            .padding(horizontal = 7.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!importedName.isNullOrBlank()) {
@@ -273,29 +295,104 @@ private fun SamplePadButton(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "VOLUME",
-                color = palette.textSecondary,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold
+            SampleVolumeKnob(
+                value = volume,
+                accent = accent,
+                onValueChange = onVolumeChange,
+                onValueChangeFinished = onVolumeChangeFinished,
+                knobSize = 38.dp
             )
-            Text(
-                text = "${(volume * 100).toInt()}%",
-                color = accent,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold
+            Spacer(modifier = Modifier.size(7.dp))
+            BasicTextField(
+                value = volumeText,
+                onValueChange = { text ->
+                    val digits = text.filter(Char::isDigit).take(3)
+                    volumeText = digits
+                    digits.toIntOrNull()?.let { enteredPercent ->
+                        onVolumeChange(enteredPercent.coerceIn(0, 100) / 100f)
+                        onVolumeChangeFinished()
+                    }
+                },
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = palette.textPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        val percent = volumeText.toIntOrNull()?.coerceIn(0, 100) ?: (volume * 100).toInt()
+                        volumeText = percent.toString()
+                        onVolumeChange(percent / 100f)
+                        onVolumeChangeFinished()
+                        focusManager.clearFocus()
+                    }
+                ),
+                modifier = Modifier
+                    .width(42.dp)
+                    .border(1.dp, accent.copy(alpha = 0.65f), RoundedCornerShape(7.dp))
+                    .background(palette.panel, RoundedCornerShape(7.dp))
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .onFocusChanged { isVolumeFieldFocused = it.isFocused },
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.Center) {
+                        innerTextField()
+                    }
+                }
             )
+            Text(text = "%", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
-        Slider(
-            value = volume,
-            onValueChange = onVolumeChange,
-            onValueChangeFinished = onVolumeChangeFinished,
-            valueRange = 0f..1f,
-            modifier = Modifier.fillMaxWidth()
+    }
+}
+
+@Composable
+private fun SampleVolumeKnob(
+    value: Float,
+    accent: Color,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    knobSize: androidx.compose.ui.unit.Dp
+) {
+    val palette = LocalRrPalette.current
+    val latestValue by androidx.compose.runtime.rememberUpdatedState(value)
+    val latestOnValueChange by androidx.compose.runtime.rememberUpdatedState(onValueChange)
+    val latestOnValueChangeFinished by androidx.compose.runtime.rememberUpdatedState(onValueChangeFinished)
+
+    Canvas(
+        modifier = Modifier
+            .size(knobSize)
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragEnd = { latestOnValueChangeFinished() },
+                    onDragCancel = { latestOnValueChangeFinished() }
+                ) { change, dragAmount ->
+                    change.consume()
+                    val sensitivity = knobSize.toPx() * 1.8f
+                    latestOnValueChange((latestValue - dragAmount.y / sensitivity).coerceIn(0f, 1f))
+                }
+            }
+    ) {
+        val diameter = this.size.minDimension
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
+        val arcPadding = diameter * 0.12f
+        val arcSize = androidx.compose.ui.geometry.Size(diameter - arcPadding * 2f, diameter - arcPadding * 2f)
+        val arcTopLeft = Offset(arcPadding, arcPadding)
+        val stroke = Stroke(width = diameter * 0.09f, cap = StrokeCap.Round)
+        drawArc(palette.border, 135f, 270f, false, arcTopLeft, arcSize, style = stroke)
+        drawArc(accent, 135f, 270f * value, false, arcTopLeft, arcSize, style = stroke)
+        drawCircle(palette.panel, radius = diameter * 0.3f, center = center)
+        val angle = (135.0 + 270.0 * value) * PI / 180.0
+        val pointerEnd = Offset(
+            center.x + cos(angle).toFloat() * diameter * 0.24f,
+            center.y + sin(angle).toFloat() * diameter * 0.24f
         )
+        drawLine(accent, center, pointerEnd, strokeWidth = diameter * 0.075f, cap = StrokeCap.Round)
+        drawCircle(accent, radius = diameter * 0.045f, center = center)
     }
 }
 
