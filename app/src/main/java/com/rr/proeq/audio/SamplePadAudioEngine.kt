@@ -49,9 +49,10 @@ object SamplePadAudioEngine {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeTracks = AtomicInteger(0)
 
-    fun trigger(context: Context, voice: SamplePadVoice, importedAudio: Uri? = null) {
+    fun trigger(context: Context, voice: SamplePadVoice, importedAudio: Uri? = null, volume: Float = 1f) {
+        val outputVolume = volume.coerceIn(0f, 1f)
         if (importedAudio != null) {
-            playImported(context.applicationContext, importedAudio)
+            playImported(context.applicationContext, importedAudio, outputVolume)
             return
         }
 
@@ -63,7 +64,7 @@ object SamplePadAudioEngine {
         scope.launch {
             var track: AudioTrack? = null
             try {
-                val pcm = synthesize(voice)
+                val pcm = synthesize(voice, outputVolume)
                 track = AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder()
@@ -98,7 +99,7 @@ object SamplePadAudioEngine {
         }
     }
 
-    private fun playImported(context: Context, uri: Uri) {
+    private fun playImported(context: Context, uri: Uri, volume: Float) {
         if (activeTracks.incrementAndGet() > MAX_ACTIVE_TRACKS) {
             activeTracks.decrementAndGet()
             return
@@ -114,6 +115,7 @@ object SamplePadAudioEngine {
         }
 
         try {
+            player.setVolume(volume, volume)
             player.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
@@ -135,7 +137,7 @@ object SamplePadAudioEngine {
         }
     }
 
-    private fun synthesize(voice: SamplePadVoice): ShortArray {
+    private fun synthesize(voice: SamplePadVoice, volume: Float): ShortArray {
         val frameCount = SAMPLE_RATE * voice.durationMs / 1_000
         val random = Random(System.nanoTime() xor voice.ordinal.toLong())
         var previousNoise = 0.0
@@ -173,7 +175,7 @@ object SamplePadAudioEngine {
                 }
                 SamplePadVoice.Character.CYMBAL -> highNoise * envelope * 0.82
             }
-            (sample.coerceIn(-1.0, 1.0) * Short.MAX_VALUE).toInt().toShort()
+            (sample.coerceIn(-1.0, 1.0) * volume * Short.MAX_VALUE).toInt().toShort()
         }
     }
 }

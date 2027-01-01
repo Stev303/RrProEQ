@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -80,7 +81,18 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
             }
         }
     }
-    val columns = if (LocalConfiguration.current.screenWidthDp >= 600) 4 else 3
+    val padVolumes = remember(context) {
+        mutableStateMapOf<Int, Float>().apply {
+            SamplePadVoice.values().forEach { voice ->
+                put(voice.ordinal, preferences.getFloat("volume_${voice.ordinal}", 1f).coerceIn(0f, 1f))
+            }
+        }
+    }
+    val columns = when {
+        LocalConfiguration.current.screenWidthDp >= 840 -> 4
+        LocalConfiguration.current.screenWidthDp >= 600 -> 3
+        else -> 2
+    }
     val bundledSamples = mapOf(
         0 to (R.raw.krik_krik_krik to "krik-krik-krik.mp3"),
         1 to (R.raw.kids_saying_yay to "kids-saying-yay-sound-effect_3.mp3"),
@@ -150,7 +162,7 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                 )
             }
             Text(
-                text = "Ketuk pad untuk memutar. Tahan pad atau tekan ikon folder untuk memasukkan audio dari HP.",
+                text = "Atur volume tiap pad. Ketuk untuk memutar; tekan ikon folder untuk memasukkan audio dari HP.",
                 color = palette.textSecondary,
                 fontSize = 11.sp
             )
@@ -174,6 +186,7 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                         accent = accents[(rowIndex * 4 + columnIndex) % accents.size],
                         importedName = importedAudio[voice.ordinal]?.displayName
                             ?: bundledSamples[voice.ordinal]?.second,
+                        volume = padVolumes[voice.ordinal] ?: 1f,
                         onPlay = {
                             val customUri = importedAudio[voice.ordinal]?.file?.let { Uri.fromFile(it) }
                             val bundledResource = bundledSamples[voice.ordinal]?.first
@@ -184,13 +197,20 @@ fun SamplePadScreen(modifier: Modifier = Modifier) {
                                 SamplePadAudioEngine.trigger(
                                     context = context,
                                     voice = voice,
-                                    importedAudio = audioUri
+                                    importedAudio = audioUri,
+                                    volume = padVolumes[voice.ordinal] ?: 1f
                                 )
                             }
                         },
                         onImport = {
                             importTargetIndex = voice.ordinal
                             audioPicker.launch(arrayOf("audio/*"))
+                        },
+                        onVolumeChange = { newVolume -> padVolumes[voice.ordinal] = newVolume },
+                        onVolumeChangeFinished = {
+                            preferences.edit()
+                                .putFloat("volume_${voice.ordinal}", padVolumes[voice.ordinal] ?: 1f)
+                                .apply()
                         },
                         modifier = Modifier.weight(1f)
                     )
@@ -207,22 +227,25 @@ private fun SamplePadButton(
     voice: SamplePadVoice,
     accent: Color,
     importedName: String?,
+    volume: Float,
     onPlay: () -> Unit,
     onImport: () -> Unit,
+    onVolumeChange: (Float) -> Unit,
+    onVolumeChangeFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalRrPalette.current
     Column(
         modifier = modifier
-            .height(88.dp)
+            .height(142.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.19f), palette.card)))
             .studioRackChrome(accent, cornerRadius = 12.dp)
             .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
             .combinedClickable(onClick = onPlay, onLongClick = onImport)
-            .padding(horizontal = 5.dp, vertical = 8.dp),
+            .padding(horizontal = 7.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!importedName.isNullOrBlank()) {
@@ -248,6 +271,31 @@ private fun SamplePadButton(
                 )
             }
         }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "VOLUME",
+                color = palette.textSecondary,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "${(volume * 100).toInt()}%",
+                color = accent,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+        Slider(
+            value = volume,
+            onValueChange = onVolumeChange,
+            onValueChangeFinished = onVolumeChangeFinished,
+            valueRange = 0f..1f,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
