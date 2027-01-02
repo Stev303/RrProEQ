@@ -38,14 +38,14 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 45
-        versionName = "2.7.7"
+        versionCode = 46
+        versionName = "2.7.8"
 
         buildConfigField("String", "AI_ASSISTANT_API_URL", "\"${assistantApiUrl}\"")
-        buildConfigField("String", "FCM_API_KEY", "\"${firebaseApiKey}\"")
-        buildConfigField("String", "FCM_APP_ID", "\"${firebaseAppId}\"")
-        buildConfigField("String", "FCM_PROJECT_ID", "\"${firebaseProjectId}\"")
-        buildConfigField("String", "FCM_SENDER_ID", "\"${firebaseSenderId}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseApiKey}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${firebaseAppId}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebaseProjectId}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${firebaseSenderId}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -87,7 +87,8 @@ android {
 
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
-    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-inappmessaging-display")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
