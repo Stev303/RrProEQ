@@ -47,7 +47,6 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Save
@@ -700,6 +699,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
                         onClick = { selectedTab = 4 },
                         modifier = Modifier.width(72.dp)
                     )
+                }
             }
         }
         }
