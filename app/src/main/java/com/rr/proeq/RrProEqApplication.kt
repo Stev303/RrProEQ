@@ -28,7 +28,7 @@ class RrProEqApplication : Application() {
         }.getOrNull() ?: return
 
         runCatching {
-            FirebaseMessaging.getInstance(firebaseApp).subscribeToTopic(ANNOUNCEMENTS_TOPIC)
+            FirebaseMessaging.getInstance().subscribeToTopic(ANNOUNCEMENTS_TOPIC)
         }
     }
 
