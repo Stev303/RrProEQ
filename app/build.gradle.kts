@@ -31,8 +31,8 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 43
-        versionName = "2.7.5"
+        versionCode = 44
+        versionName = "2.7.6"
 
         buildConfigField("String", "AI_ASSISTANT_API_URL", "\"${assistantApiUrl}\"")
 
