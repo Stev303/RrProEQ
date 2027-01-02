@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1081352774932",
+    "project_id": "rrproeq-announcements",
+    "storage_bucket": "rrproeq-announcements.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081352774932:android:43f181477b2dfa47428e01",
+        "android_client_info": {
+          "package_name": "com.rr.proeq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaJYIBiJGmNXtVVbw8ZubET_4zI6nbFDA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -56,11 +56,13 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -96,6 +98,8 @@ import com.rr.proeq.audio.AudioEngineService
 import com.rr.proeq.modules.DynamicsHint
 import com.rr.proeq.modules.ProModulesDspAdapter
 import com.rr.proeq.modules.ProModulesRackPanel
+import com.rr.proeq.notifications.AnnouncementCenter
+import com.rr.proeq.notifications.RrProEqMessagingService
 import com.rr.proeq.ui.MainViewModel
 import com.rr.proeq.model.RrProEqPreset
 import com.rr.proeq.ui.components.prismaticMenuMotion
@@ -141,12 +145,30 @@ class MainActivity : ComponentActivity() {
 
         val serviceIntent = Intent(this, AudioEngineService::class.java)
         ContextCompat.startForegroundService(this, serviceIntent)
+        publishAnnouncementFromIntent(intent)
 
         setContent {
             RrProEqTheme {
                 RrProEqApp()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        publishAnnouncementFromIntent(intent)
+    }
+
+    private fun publishAnnouncementFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val title = intent.getStringExtra(RrProEqMessagingService.EXTRA_ANNOUNCEMENT_TITLE)
+            ?: intent.getStringExtra("title")
+            ?: return
+        val body = intent.getStringExtra(RrProEqMessagingService.EXTRA_ANNOUNCEMENT_BODY)
+            ?: intent.getStringExtra("body")
+            ?: return
+        AnnouncementCenter.publish(title, body)
     }
 }
 
@@ -156,6 +178,7 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
     val isWideLayout = LocalConfiguration.current.screenWidthDp >= 840
     val lifecycleOwner = LocalLifecycleOwner.current
     val state by viewModel.engineUiState.collectAsState()
+    val announcement by AnnouncementCenter.current.collectAsState()
     val customPresets by viewModel.customPresets.collectAsState()
     val proModulesState by viewModel.proModulesViewModel.state.collectAsState()
 
@@ -897,6 +920,19 @@ fun RrProEqApp(viewModel: MainViewModel = viewModel()) {
             onCopyText = { label, text -> viewModel.copyToClipboard(label, text) },
             onSubmitActivationKey = { key -> viewModel.activateLicenseKey(key) },
             onReadClipboard = { viewModel.readFromClipboard() }
+        )
+    }
+
+    announcement?.let { currentAnnouncement ->
+        AlertDialog(
+            onDismissRequest = { AnnouncementCenter.clear() },
+            title = { Text(currentAnnouncement.title) },
+            text = { Text(currentAnnouncement.body) },
+            confirmButton = {
+                TextButton(onClick = { AnnouncementCenter.clear() }) {
+                    Text("Mengerti")
+                }
+            }
         )
     }
 }

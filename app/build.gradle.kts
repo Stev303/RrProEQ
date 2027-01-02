@@ -7,6 +7,13 @@ plugins {
 val assistantApiUrl = providers.gradleProperty("assistantApiUrl")
     .orElse(providers.environmentVariable("AI_ASSISTANT_API_URL"))
     .getOrElse("")
+val firebaseConfigText = file("google-services.json").takeIf { it.isFile }?.readText().orEmpty()
+fun firebaseConfigValue(key: String): String = Regex("\\\"$key\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+    .find(firebaseConfigText)?.groupValues?.get(1).orEmpty()
+val firebaseApiKey = providers.environmentVariable("FIREBASE_API_KEY").orElse(firebaseConfigValue("current_key")).getOrElse("")
+val firebaseAppId = providers.environmentVariable("FIREBASE_APP_ID").orElse(firebaseConfigValue("mobilesdk_app_id")).getOrElse("")
+val firebaseProjectId = providers.environmentVariable("FIREBASE_PROJECT_ID").orElse(firebaseConfigValue("project_id")).getOrElse("")
+val firebaseSenderId = providers.environmentVariable("FIREBASE_SENDER_ID").orElse(firebaseConfigValue("project_number")).getOrElse("")
 
 android {
     val stableStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -31,10 +38,14 @@ android {
         applicationId = "com.rr.proeq"
         minSdk = 24
         targetSdk = 35
-        versionCode = 44
-        versionName = "2.7.6"
+        versionCode = 45
+        versionName = "2.7.7"
 
         buildConfigField("String", "AI_ASSISTANT_API_URL", "\"${assistantApiUrl}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${firebaseApiKey}\"")
+        buildConfigField("String", "FCM_APP_ID", "\"${firebaseAppId}\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${firebaseProjectId}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${firebaseSenderId}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -75,6 +86,8 @@ android {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
